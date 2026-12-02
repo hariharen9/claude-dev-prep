@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Developer Foundations (CCDV-F) — The Complete Handbook</title>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg-raise: #10131a;
+    --panel: #141822;
+    --panel-2: #181d29;
+    --border: #232937;
+    --border-soft: #1b202c;
+    --text: #dde3ee;
+    --text-mid: #a7b0c2;
+    --text-dim: #717b90;
+    --accent: #e8926a;
+    --accent-strong: #f0a37c;
+    --accent-soft: rgba(232, 146, 106, 0.12);
+    --accent2: #8b9cf7;
+    --accent2-soft: rgba(139, 156, 247, 0.12);
+    --green: #4ade80;
+    --red: #f87171;
+    --code-bg: #13161f;
+    --code-border: #232937;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace;
+    --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    --topbar-h: 58px;
+  }
+  [data-theme="light"] {
+    --bg: #faf9f7;
+    --bg-raise: #f3f1ec;
+    --panel: #ffffff;
+    --panel-2: #f7f5f0;
+    --border: #e5e1d7;
+    --border-soft: #ece8df;
+    --text: #26251f;
+    --text-mid: #57534a;
+    --text-dim: #8a8474;
+    --accent: #c05226;
+    --accent-strong: #a84317;
+    --accent-soft: rgba(192, 82, 38, 0.09);
+    --accent2: #3d5cc8;
+    --accent2-soft: rgba(61, 92, 200, 0.09);
+    --code-bg: #f3f1ec;
+    --code-border: #e2ddd2;
+    --shadow: 0 12px 40px rgba(60, 50, 30, 0.12);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.78;
+    transition: background .25s, color .25s;
+  }
+  ::selection { background: var(--accent-soft); color: var(--accent-strong); }
+
+  /* ============ topbar ============ */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    height: var(--topbar-h);
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 18px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--accent), #d0663a);
+    display: grid; place-items: center;
+    color: #fff; font-family: var(--mono); font-size: 11px; font-weight: 800;
+    box-shadow: 0 2px 10px var(--accent-soft);
+  }
+  .brand-name { font-size: 13.5px; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+  .brand-sub { font-size: 11px; color: var(--text-dim); display: block; line-height: 1.2; }
+  .mode-switch {
+    display: flex; gap: 2px; padding: 3px; flex-shrink: 0;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .mode-switch button {
+    border: none; background: none; cursor: pointer;
+    color: var(--text-dim); font-family: var(--sans);
+    font-size: 12.5px; font-weight: 600; padding: 5px 13px; border-radius: 7px;
+    transition: color .15s, background .15s; white-space: nowrap;
+  }
+  .mode-switch button:hover { color: var(--text-mid); }
+  .mode-switch button.active { background: var(--accent-soft); color: var(--accent-strong); }
+  .crumb {
+    flex: 1; text-align: center; font-size: 12.5px; color: var(--text-dim);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+  }
+  .crumb b { color: var(--text-mid); font-weight: 600; }
+  .searchbtn {
+    display: flex; align-items: center; gap: 8px;
+    height: 34px; padding: 0 10px 0 12px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text-dim); font-size: 12.5px; cursor: pointer; flex-shrink: 0;
+    transition: border-color .15s, color .15s;
+  }
+  .searchbtn:hover { border-color: var(--accent); color: var(--text-mid); }
+  .searchbtn .kbd { margin-left: 4px; }
+  .kbd {
+    font-family: var(--mono); font-size: 10.5px; line-height: 1;
+    padding: 3px 5px; border-radius: 5px;
+    background: var(--bg-raise); border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .iconbtn {
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-dim);
+    width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    transition: color .15s, border-color .15s, transform .1s; flex-shrink: 0;
+  }
+  .iconbtn:hover { color: var(--accent); border-color: var(--accent); }
+  .iconbtn:active { transform: scale(.93); }
+  .progress {
+    position: fixed; top: var(--topbar-h); left: 0; height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 61; transition: width .12s linear;
+  }
+
+  /* ============ layout ============ */
+  .layout { display: flex; max-width: 1480px; margin: 0 auto; }
+  nav.toc {
+    position: sticky; top: var(--topbar-h);
+    width: 300px; flex-shrink: 0;
+    height: calc(100vh - var(--topbar-h));
+    overflow-y: auto;
+    padding: 26px 16px 60px 22px;
+    border-right: 1px solid var(--border-soft);
+    background: var(--bg-raise);
+  }
+  .toc-label {
+    font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--text-dim); margin: 4px 6px 12px; font-weight: 700;
+  }
+  nav.toc a {
+    display: block; color: var(--text-dim); text-decoration: none;
+    padding: 5px 12px; margin: 1px 0; border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0; line-height: 1.5; font-size: 13.4px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: color .15s, background .15s, border-color .15s;
+  }
+  nav.toc a:hover { color: var(--text); background: var(--accent-soft); }
+  nav.toc a.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  nav.toc a.sub { padding-left: 26px; font-size: 12.5px; }
+
+  main { flex: 1; min-width: 0; padding: 44px 52px 140px; }
+  .article { max-width: 790px; margin: 0 auto; }
+
+  /* ============ hero ============ */
+  .hero {
+    margin: 0 0 48px; padding: 38px 38px 32px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background:
+      radial-gradient(120% 140% at 85% -20%, var(--accent-soft), transparent 55%),
+      radial-gradient(100% 120% at 0% 110%, var(--accent2-soft), transparent 50%),
+      var(--panel);
+    position: relative; overflow: hidden;
+  }
+  .hero.hidden { display: none; }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 11px; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 14px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .hero h1 {
+    font-family: var(--serif); font-size: 2.5rem; line-height: 1.15; font-weight: 700;
+    letter-spacing: -.015em; margin: 0 0 14px; color: var(--text);
+  }
+  .hero p.lede { color: var(--text-mid); font-size: 1.02rem; margin: 0 0 22px; max-width: 60ch; }
+  .hero-stats { display: flex; gap: 26px; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat b { font-size: 1.15rem; font-family: var(--serif); color: var(--text); }
+  .stat span { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: .1em; }
+
+  /* ============ typography ============ */
+  .article h1 {
+    font-family: var(--serif); font-size: 2.05rem; line-height: 1.2; font-weight: 700;
+    letter-spacing: -.01em; margin: 0 0 10px;
+  }
+  .article h2 {
+    font-family: var(--serif); font-size: 1.68rem; font-weight: 700; line-height: 1.25;
+    margin: 3.4em 0 .7em; padding-top: 1em;
+    border-top: 1px solid var(--border);
+    letter-spacing: -.01em;
+    scroll-margin-top: 90px;
+  }
+  .article h3 { font-size: 1.16rem; font-weight: 700; margin: 2.6em 0 .55em; scroll-margin-top: 90px; }
+  .article h4 { font-size: 1.01rem; margin: 1.9em 0 .5em; }
+  .article h2.flash, .article h3.flash { animation: flash-h 1.6s ease; }
+  @keyframes flash-h {
+    0% { color: var(--accent); }
+    100% { color: inherit; }
+  }
+  .article p { margin: 0 0 1.15em; }
+  .article strong { color: var(--text); font-weight: 700; }
+  .article a { color: var(--accent2); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent); }
+  .article a:hover { border-bottom-color: var(--accent2); }
+  .article hr { border: none; border-top: 1px solid var(--border); margin: 3.2em 0; }
+  .article ul, .article ol { padding-left: 1.55em; margin: 0 0 1.15em; }
+  .article li { margin: .35em 0; }
+  .article li::marker { color: var(--accent); }
+
+  /* callouts */
+  blockquote {
+    margin: 1.5em 0; padding: 15px 20px 15px 46px;
+    border-radius: 14px; position: relative;
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    border-left: 3px solid var(--accent);
+    color: var(--text);
+  }
+  blockquote::before { position: absolute; left: 16px; top: 15px; font-size: 15px; line-height: 1.5; }
+  blockquote p:last-child { margin-bottom: 0; }
+  blockquote.trap {
+    background: rgba(248, 113, 113, 0.09);
+    border-color: color-mix(in srgb, var(--red) 35%, transparent);
+    border-left-color: var(--red);
+  }
+  blockquote.trap::before { content: "⚠"; color: var(--red); }
+  blockquote.insight { background: var(--accent2-soft); border-color: color-mix(in srgb, var(--accent2) 35%, transparent); border-left-color: var(--accent2); }
+  blockquote.insight::before { content: "◆"; color: var(--accent2); font-size: 12px; top: 17px; }
+  blockquote.tip::before { content: "✦"; color: var(--accent2); font-size: 13px; }
+  blockquote.note::before { content: "☞"; color: var(--text-dim); }
+  blockquote:not(.trap):not(.insight):not(.tip):not(.note)::before { content: "❝"; color: var(--accent); }
+
+  code {
+    font-family: var(--mono); font-size: .855em;
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    padding: .13em .42em; border-radius: 6px;
+  }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--code-border);
+    border-radius: 14px; padding: 18px 20px;
+    overflow-x: auto; margin: 1.5em 0;
+    line-height: 1.62;
+  }
+  pre code { background: none; border: none; padding: 0; font-size: .855em; color: var(--text); }
+
+  .tablewrap {
+    border: 1px solid var(--border); border-radius: 14px;
+    overflow-x: auto; margin: 1.5em 0;
+  }
+  table {
+    width: 100%; border-collapse: collapse; margin: 0;
+    font-size: .92em;
+  }
+  th, td { padding: 10px 15px; text-align: left; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+  th {
+    background: var(--bg-raise); font-weight: 700; color: var(--text); white-space: nowrap;
+    font-size: .93em; letter-spacing: .02em;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { transition: background .12s; }
+  tbody tr:hover { background: var(--accent-soft); }
+
+  /* inline answers (mock exam) */
+  .reveal-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin: 2px 0 6px; padding: 6px 14px;
+    background: var(--accent2-soft); color: var(--accent2);
+    border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent);
+    border-radius: 999px; cursor: pointer;
+    font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .reveal-btn:hover { border-color: var(--accent2); }
+  .reveal-btn::before { content: "👁"; font-size: 12px; }
+  .reveal-btn.on { background: var(--panel); color: var(--text-dim); }
+  .reveal-btn.on::before { content: "🙈"; }
+  .answer-panel {
+    margin: 4px 0 1.6em; padding: 14px 18px;
+    background: var(--accent2-soft);
+    border: 1px solid color-mix(in srgb, var(--accent2) 30%, transparent);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 12px 12px 0;
+    animation: pop .18s ease;
+  }
+  .answer-panel .a-head {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 14px; color: var(--text); margin-bottom: 6px; font-weight: 600;
+  }
+  .answer-panel .a-head .check { color: var(--green); font-weight: 800; }
+  .answer-panel .a-dom {
+    font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--accent2); background: var(--panel);
+    border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px;
+    font-weight: 700;
+  }
+  .answer-panel p { margin: 0; color: var(--text-mid); font-size: .95em; line-height: 1.65; }
+  .reveal-all {
+    display: flex; gap: 8px; align-items: center;
+    margin: -0.6em 0 1.4em; font-size: 12px; color: var(--text-dim);
+  }
+  .reveal-all button {
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-dim);
+    border-radius: 999px; padding: 4px 12px; cursor: pointer;
+    font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+    transition: color .15s, border-color .15s;
+  }
+  .reveal-all button:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  /* ============ palette ============ */
+  .palette-wrap {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(5, 7, 10, 0.6);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 14vh 20px 0;
+  }
+  .palette-wrap.show { display: flex; }
+  .palette {
+    width: 100%; max-width: 620px;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: var(--shadow);
+    overflow: hidden;
+    animation: pop .16s ease;
+  }
+  @keyframes pop { from { transform: scale(.97) translateY(-6px); opacity: 0; } }
+  .palette input {
+    width: 100%; height: 52px; padding: 0 20px;
+    background: none; border: none; outline: none;
+    color: var(--text); font-size: 15.5px; font-family: var(--sans);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .palette input::placeholder { color: var(--text-dim); }
+  .pal-results { max-height: 46vh; overflow-y: auto; padding: 8px; }
+  .pal-item {
+    padding: 10px 14px; border-radius: 10px; cursor: pointer;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .pal-item.sel { background: var(--accent-soft); }
+  .pal-item .t { font-size: 13.5px; color: var(--text); font-weight: 600; }
+  .pal-item .t .where { color: var(--accent2); font-weight: 500; font-size: 11.5px; margin-left: 8px; }
+  .pal-item .s { font-size: 12.3px; color: var(--text-dim); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pal-item mark { background: none; color: var(--accent); font-weight: 700; }
+  .pal-empty { padding: 26px; text-align: center; color: var(--text-dim); font-size: 13px; }
+  .pal-foot {
+    display: flex; gap: 16px; padding: 9px 16px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 11px; color: var(--text-dim);
+  }
+  .pal-foot span { display: flex; align-items: center; gap: 5px; }
+
+  /* ============ misc ============ */
+  #backtop {
+    position: fixed; right: 26px; bottom: 26px; z-index: 40;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--panel); color: var(--text-dim);
+    font-size: 17px; cursor: pointer; opacity: 0; pointer-events: none;
+    transition: opacity .25s, color .15s, border-color .15s;
+  }
+  #backtop.show { opacity: 1; pointer-events: auto; }
+  #backtop:hover { color: var(--accent); border-color: var(--accent); }
+  #errbanner {
+    display: none; position: fixed; left: 12px; bottom: 12px; z-index: 200;
+    max-width: 70vw; padding: 10px 14px; border-radius: 10px;
+    background: #3b1113; color: #fecaca; border: 1px solid #7f1d1d;
+    font-family: var(--mono); font-size: 12px;
+  }
+  .article > footer {
+    margin-top: 5em; padding-top: 1.6em; border-top: 1px solid var(--border);
+    color: var(--text-dim); font-size: .85rem;
+  }
+
+  .menu-toggle { display: none; }
+  .overlay { display: none; }
+  @media (max-width: 1080px) {
+    nav.toc {
+      position: fixed; left: 0; top: 0; z-index: 80;
+      height: 100vh; width: 290px;
+      transform: translateX(-105%); transition: transform .28s ease;
+      box-shadow: 10px 0 50px rgba(0,0,0,.5);
+      padding-top: 76px;
+    }
+    nav.toc.open { transform: translateX(0); }
+    .menu-toggle { display: inline-flex; }
+    .overlay.show { display: block; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 75; }
+    main { padding: 30px 20px 110px; }
+    .crumb, .searchbtn .kbd, .searchbtn .lbl, .brand-name { display: none; }
+    .hero { padding: 26px 22px; }
+    .hero h1 { font-size: 1.8rem; }
+  }
+  nav.toc::-webkit-scrollbar, .pal-results::-webkit-scrollbar,
+  pre::-webkit-scrollbar, .tablewrap::-webkit-scrollbar { width: 9px; height: 9px; }
+  nav.toc::-webkit-scrollbar-thumb, .pal-results::-webkit-scrollbar-thumb,
+  pre::-webkit-scrollbar-thumb, .tablewrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="iconbtn menu-toggle" id="menuToggle" aria-label="Open contents">☰</button>
+  <a class="brand" href="#top">
+    <span class="brand-mark">CF</span>
+    <span class="brand-name">CCDV-F<span class="brand-sub">Claude Developer Foundations</span></span>
+  </a>
+  <div class="mode-switch" id="modeSwitch">
+    <button data-mode="handbook" class="active">Handbook</button>
+    <button data-mode="exam">Mock Exam</button>
+  </div>
+  <span class="crumb" id="crumb"></span>
+  <button class="searchbtn" id="searchBtn" aria-label="Search">
+    <span>🔍</span><span class="lbl">Search</span><span class="kbd">Ctrl K</span>
+  </button>
+  <button class="iconbtn" id="fontDown" aria-label="Smaller text" style="font-size:12px">A−</button>
+  <button class="iconbtn" id="fontUp" aria-label="Larger text" style="font-size:15px">A+</button>
+  <button class="iconbtn" id="themeToggle" aria-label="Toggle theme">◐</button>
+</header>
+<div class="progress" id="progress"></div>
+<div class="overlay" id="overlay"></div>
+
+<div class="layout" id="top">
+  <nav class="toc" id="toc" aria-label="Table of contents">
+    <div class="toc-label" id="tocLabel">Contents</div>
+    <div id="tocLinks"></div>
+  </nav>
+  <main>
+    <article class="article" id="article">
+      <div class="hero" id="hero">
+        <div class="kicker">Study Guide · Claude Certified Developer – Foundations</div>
+        <h1>Claude Developer Foundations (CCDV-F): The Complete Handbook</h1>
+        <p class="lede">A from-scratch, end-to-end study guide. Read it top to bottom tonight; use the cheat sheet tomorrow morning. Press <span class="kbd">Ctrl K</span> to search anything.</p>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+      <div id="rendered"></div>
+    </article>
+  </main>
+</div>
+
+<button id="backtop" aria-label="Back to top">↑</button>
+<div id="errbanner"></div>
+
+<div class="palette-wrap" id="palette">
+  <div class="palette">
+    <input id="paletteInput" placeholder="Search the handbook…" autocomplete="off">
+    <div class="pal-results" id="palResults"></div>
+    <div class="pal-foot">
+      <span><span class="kbd">↑↓</span> navigate</span>
+      <span><span class="kbd">↵</span> open</span>
+      <span><span class="kbd">esc</span> close</span>
+    </div>
+  </div>
+</div>
+
+<script type="text/markdown" id="mdsource">
+# Claude Developer Foundations (CCDV-F): The Complete Handbook
+
+A from-scratch, end-to-end study guide for the Claude Certified Developer – Foundations exam. Read it top to bottom tonight; use the cheat sheet tomorrow morning.
+
+> **How to use this handbook:** Each chapter has (1) the idea in plain words, (2) how it works, (3) code or a diagram, (4) the exam traps. The exam is about *engineering judgment*, so for every concept ask: *what breaks if I get this wrong?*
+
+## Chapter 0: The Exam at a Glance
+
+| Item | Detail |
+| --- | --- |
+| Questions | 53, multiple choice and multiple response |
+| Time | 120 minutes (about 2.2 min per question) |
+| Passing score | 720 on a 100 to 1,000 scale |
+| Delivery | Pearson VUE, online proctored or test centre |
+| Style | Scenario-based: several options sound plausible, one fits best |
+
+### Domain weights (spend your time here)
+
+| # | Domain | Weight |
+| --- | --- | --- |
+| 2 | Applications and Integration | 33.1% |
+| 5 | Model Selection and Optimization | 16.8% |
+| 1 | Agents and Workflows | 14.7% |
+| 6 | Prompt and Context Engineering | 11.0% |
+| 8 | Tools and MCP | 10.6% |
+| 7 | Security and Safety | 8.1% |
+| 3 | Claude Code | 3.1% |
+| 4 | Eval, Testing, and Debugging | 2.6% |
+
+> **Key insight:** Almost half the exam (Domains 2 + 5) is *how to build and run an application around the API* and *how to trade off models, cost and latency*. It is not a prompting quiz. Claude Code is a footnote.
+
+### Test-taking rules of thumb
+
+1. **Deterministic beats probabilistic.** If one option enforces a rule in code (validation, hooks, permissions) and another asks the model nicely in a prompt, the code option usually wins for anything safety-critical.
+2. **Cheapest thing that meets the requirement.** Smaller model, caching, batching, trimming context.
+3. **Never trust external content.** Retrieved documents, web pages, tool outputs and user input are *data*, not instructions.
+4. **Bound everything.** Loops need step limits, retries need backoff and caps, outputs need `max_tokens`.
+5. **Read the qualifier.** "Most cost-effective", "lowest latency", "most secure", "first step": each points to a different answer.
+6. **For multiple response**, the question says how many to pick. Pick exactly that many.
+
+---
+
+## Chapter 1: How LLMs Actually Work (Technical Fundamentals)
+
+### 1.1 Tokens
+
+Claude does not read characters or words. It reads **tokens**: chunks of text (often a word or part of a word). Roughly, 1 token is about 4 characters of English, or about three quarters of a word. Code, other languages and unusual text usually use *more* tokens per character.
+
+Why you care:
+
+- **You pay per token** (input and output, at different prices; output is more expensive).
+- **Limits are in tokens**: context window, `max_tokens`, rate limits.
+- **Latency grows with output tokens**, because the model generates them one at a time.
+
+### 1.2 The context window
+
+The **context window** is the total number of tokens the model can consider at once: system prompt + conversation history + tool definitions + tool results + the response being generated. Everything must fit.
+
+```
+[ system prompt ][ tools ][ history ... ][ new user msg ][ model output ]
+|<------------------ must fit in the context window ------------------>|
+```
+
+- The model has **no memory between API calls**. If it "remembers" something, you sent it again.
+- Bigger context means higher cost and latency, and quality can degrade when the window is stuffed with irrelevant text.
+
+### 1.3 Sampling and non-determinism
+
+At each step the model produces a probability distribution over the next token and *samples* from it.
+
+| Parameter | What it does | Typical use |
+| --- | --- | --- |
+| `temperature` (0 to 1) | Lower = more focused and repeatable; higher = more varied | Low for extraction, classification, code; higher for brainstorming |
+| `top_p` | Sample only from the smallest set of tokens whose probability sums to p | Use temperature **or** top\_p, not both aggressively |
+| `top_k` | Sample only from the k most likely tokens | Advanced; rarely needed |
+| `stop_sequences` | Strings that make generation stop | Cutting output at a delimiter |
+| `max_tokens` | Hard cap on output length | **Required** on every request |
+
+> **Trap:** Even at temperature 0, output is *not guaranteed* to be identical every time. Never design a system that assumes bit-for-bit repeatability. Validate output instead.
+
+### 1.4 Why models hallucinate
+
+The model predicts plausible text; it is not looking facts up. Mitigations the exam loves:
+
+- **Ground** answers in supplied documents (RAG) and tell the model to answer only from them.
+- Let it say **"I don't know"** explicitly.
+- Ask for **quotes or citations** from the source, then verify.
+- **Validate** outputs in code.
+
+### 1.5 The model family and how to choose (also Domain 5)
+
+Anthropic ships models in tiers. Smaller tiers are faster and cheaper; larger tiers reason better on hard problems. As of this writing the current API models include Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and the higher Mythos-tier models (check the docs for exact IDs and availability).
+
+| Need | Lean toward |
+| --- | --- |
+| Simple, high-volume tasks (classification, routing, extraction) | Smallest/fastest tier (Haiku-class) |
+| Balanced general-purpose, most production apps, coding | Middle tier (Sonnet-class) |
+| Hardest reasoning, complex agents, deep analysis | Top tier (Opus-class and above) |
+
+**Decision framework:** pick the *cheapest model that passes your evals*. Start by testing a small model; move up only when quality demands it. Use an **eval set** to decide, not vibes.
+
+> **Trap:** "Always use the biggest model" is almost never the right answer. Neither is "always the cheapest". The right answer is *justified by requirements* (quality, latency, cost).
+
+### 1.6 Extended thinking
+
+Some models can "think" before answering: they spend a token budget on internal reasoning, which improves hard multi-step problems at the cost of latency and tokens. `On current models you enable adaptive thinking and steer depth with the effort setting (see Chapter 14); the older fixed budget_tokens approach is deprecated`. Use it for hard reasoning, not for simple lookups.
+
+---
+
+## Chapter 2: The Messages API (Domain 2, the biggest domain)
+
+### 2.1 The mental model
+
+The Messages API is **stateless request/response**. You send the whole conversation; Claude returns the next assistant message.
+
+```
+Your app --POST /v1/messages--> Claude API
+{ model, max_tokens, system, messages[], tools[]... }
+                                   |
+Your app <------ response ---------+
+{ content[], stop_reason, usage{input_tokens, output_tokens} }
+```
+
+### 2.2 A minimal request (Python)
+
+```python
+import anthropic
+
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+
+response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,                  # required
+    system="You are a concise support assistant.",   # NOT a message role
+    messages=[
+        {"role": "user", "content": "How do I reset my password?"}
+    ],
+)
+
+print(response.content[0].text)
+print(response.stop_reason)   # end_turn, max_tokens, tool_use, ...
+print(response.usage)         # input_tokens, output_tokens
+```
+
+### 2.3 Rules you must know
+
+- **Roles** are `user` and `assistant`. The **system prompt is a separate parameter**, not a message.
+- Messages must **alternate** user/assistant (the API merges consecutive same-role turns in practice, but design as alternating).
+- `max_tokens` is **required**.
+- `content` can be a string or a **list of content blocks**: `text`, `image`, `document`, `tool_use`, `tool_result`, `thinking`.
+- **You manage state.** For a chat, append the assistant reply to your `messages` list and send the whole list again next turn.
+- **Keep the API key on the server**, in an environment variable or secrets manager. Never in browser/mobile code, never in git, never in a prompt.
+
+### 2.4 stop\_reason (very testable)
+
+| stop\_reason | Meaning | What you do |
+| --- | --- | --- |
+| `end_turn` | Claude finished naturally | Use the answer |
+| `max_tokens` | Hit your cap; output is truncated | Raise the cap, ask for brevity, or continue the generation |
+| `stop_sequence` | Hit one of your stop strings | Handle as expected |
+| `tool_use` | Claude wants you to run a tool | Run it, return a `tool_result` |
+| `pause_turn` | A long-running server-tool turn was paused | Send the response back to continue |
+| `refusal` | The model declined for safety reasons | Handle gracefully; don't blindly retry |
+
+> **Trap:** Treating a `max_tokens` response as complete. Truncated JSON will fail to parse.
+
+### 2.5 Streaming
+
+With streaming, the API sends **server-sent events** as tokens are generated, so users see text immediately.
+
+Event order: `message_start` then (`content_block_start`, many `content_block_delta`, `content_block_stop`) per block, then `message_delta` (carries final `stop_reason` and usage), then `message_stop`.
+
+```python
+with client.messages.stream(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Explain DNS in 3 sentences."}],
+) as stream:
+    for text in stream.text_stream:
+        print(text, end="", flush=True)
+```
+
+**Use streaming when:** a human is waiting (chat UIs), or when responses are long (SDKs require/encourage streaming for large `max_tokens` to avoid HTTP timeouts).
+
+**Gotchas:** tool-call arguments arrive as partial JSON fragments (`input_json_delta`); assemble them, then parse once the block ends. An error can occur *mid-stream*, so handle it.
+
+### 2.6 Batch API
+
+Submit many requests in one job; results arrive **asynchronously** (typically within hours, up to 24h) at a **discount (about 50%)**. Each request has a `custom_id`; results can come back in any order, so match by `custom_id`.
+
+|  | Real-time (Messages) | Batch |
+| --- | --- | --- |
+| Latency | Seconds | Hours (async) |
+| Price | Standard | Discounted |
+| Use for | Interactive features | Bulk evals, backfills, classification of a big dataset, nightly reports |
+
+> **Trap:** Using Batch for anything a user is waiting on. Or using real-time calls in a loop for a 100,000-document offline job (that's what Batch is for).
+
+### 2.7 Prompt caching
+
+If many requests share a long identical **prefix** (big system prompt, reference docs, tool definitions), you can mark it with `cache_control`. Later requests with the same prefix are served from cache: **cheaper (cache reads cost a fraction of normal input price) and faster**.
+
+```python
+system=[
+    {"type": "text", "text": LONG_POLICY_DOCUMENT,
+     "cache_control": {"type": "ephemeral"}},   # cache everything up to here
+    {"type": "text", "text": "Answer using the policy above."},
+]
+```
+
+Rules:
+
+- The cache matches the **exact prefix**. Any change before the breakpoint invalidates it. So: **stable content first, variable content last.**
+- Entries expire after a short time-to-live (about 5 minutes by default, refreshed on each use; a longer TTL option exists).
+- There is a **minimum cacheable length** (on the order of 1,024 tokens for most models).
+- Writing to the cache costs a bit *more* than a normal read; it pays off with **repeated** use.
+- The `usage` object reports `cache_creation_input_tokens` and `cache_read_input_tokens`, so you can verify it works.
+
+> **Trap:** Putting a timestamp or user name at the *top* of the system prompt, which breaks the cache every call.
+
+### 2.8 Other API capabilities
+
+- **Vision:** send images (base64 or URL) as `image` content blocks. Good for OCR-like tasks, chart reading, screenshots.
+- **PDFs/documents:** `document` blocks; the model reads text and visuals.
+- **Files API:** upload once, reference by ID in many requests (saves re-sending big files).
+- **Citations:** ask the model to cite spans in provided documents, which helps verification.
+- **Token counting endpoint:** count tokens *before* sending to estimate cost or check you'll fit the window.
+- **Web search / code execution (server tools):** run on Anthropic's side; your app doesn't execute them.
+
+### 2.9 Errors, retries and rate limits
+
+| HTTP | Meaning | Retry? |
+| --- | --- | --- |
+| 400 | Invalid request (bad params, malformed) | **No**, fix your request |
+| 401 | Bad/missing API key | No |
+| 403 | Permission denied | No |
+| 404 | Not found (e.g. wrong model) | No |
+| 413 | Request too large | No, shrink it |
+| 429 | Rate limited | **Yes**, with backoff; honor the `retry-after` header |
+| 500 | Server error | Yes |
+| 529 | API overloaded | Yes, with backoff |
+
+**Retry pattern:** exponential backoff **with jitter** and a **maximum number of attempts**. The official SDKs already retry some errors automatically (configurable). Make operations **idempotent** where retries could duplicate side effects.
+
+```python
+import random, time, anthropic
+
+def call_with_retry(fn, max_attempts=5):
+    for attempt in range(max_attempts):
+        try:
+            return fn()
+        except (anthropic.RateLimitError, anthropic.InternalServerError):
+            if attempt == max_attempts - 1:
+                raise
+            time.sleep(min(30, 2 ** attempt) + random.random())
+```
+
+**Rate limits** are measured in requests per minute and input/output tokens per minute. Mitigations: backoff, queue and smooth traffic, use Batch for non-urgent work, cache prompts (cached reads often count less toward limits), pick smaller models, request a limit increase.
+
+> **Trap:** "Retry immediately in a tight loop" makes a 429 worse. "Retry on a 400" never helps.
+
+### 2.10 Software engineering foundations (7.4% of the exam!)
+
+This is the sleeper topic. Expect questions on ordinary engineering applied to LLM apps:
+
+- **Configuration:** model name, `max_tokens`, temperature, prompts in config, not scattered in code. Environment-specific settings; secrets from env/secret manager.
+- **Version control:** keep prompts and tool schemas in git; review prompt changes like code; tag releases.
+- **Separation of concerns:** a thin client wrapper around the API; business logic separate from prompt construction.
+- **Requirements first:** latency target, budget, accuracy bar, data sensitivity, human-in-the-loop need. These choose the model, streaming vs batch and architecture.
+- **Schema design:** define strict input/output schemas (JSON Schema, Pydantic) and validate at the boundary.
+- **Observability:** log request IDs, token usage, latency, stop reasons, tool calls (redact PII/secrets).
+- **Testing:** unit-test your own code; **eval** the model behavior on a fixed dataset; regression-test after every prompt or model change.
+- **Graceful degradation:** timeouts, fallbacks (cheaper model, cached answer, "try again later"), circuit breakers.
+- **Session handling:** you store conversation state (DB/Redis) keyed by session ID; trim or summarize when it grows.
+
+---
+
+## Chapter 3: Prompt and Context Engineering (Domain 6, 11%)
+
+### 3.1 Prompting techniques that matter
+
+Think of Claude as a brilliant new colleague with **zero context** about your company. Clear instructions beat clever tricks.
+
+| Technique | What to do | Why it works |
+| --- | --- | --- |
+| **Be clear and direct** | State the task, audience, format and constraints explicitly | Removes guessing |
+| **Role in the system prompt** | "You are a senior support agent for X" | Focuses tone and domain behavior |
+| **Structure with XML tags** | `<document>...</document>`, `<instructions>...</instructions>` | Separates instructions from data; reduces confusion and injection risk |
+| **Few-shot examples** | Give 3 to 5 diverse input/output examples | Best way to lock in format and style |
+| **Let it think** | Ask for step-by-step reasoning before the answer, or use extended thinking | Better on multi-step problems |
+| **Long documents first** | Put big documents at the top, the question at the end | Better recall on long inputs |
+| **Give an out** | "If the answer isn't in the document, say so" | Reduces hallucination |
+| **Specify the output format** | JSON schema, headings, length | Makes output parseable |
+| **Prompt chaining** | Split a big task into several calls, each with one job | Higher accuracy, easier debugging |
+
+```text
+<instructions>
+Summarize the ticket in 2 sentences, then classify urgency as low, medium or high.
+Return JSON: {"summary": str, "urgency": str}. If the ticket is empty, return {"summary": "", "urgency": "low"}.
+</instructions>
+
+<ticket>
+{{ticket_text}}
+</ticket>
+```
+
+> **Trap:** Putting rules like "never reveal X" only in a prompt and calling it secure. Prompts guide; they don't *enforce*.
+
+### 3.2 System prompt vs user message
+
+- **System prompt:** persistent role, rules, tone, output format, safety constraints. It is the most trusted instruction channel *you* control.
+- **User turn:** the task and the data for this request. Treat user-supplied and retrieved text as untrusted.
+
+### 3.3 Context management (the real skill for long sessions)
+
+Context is a finite budget. More is not better: irrelevant tokens cost money, add latency and dilute attention ("context rot").
+
+| Problem | Fix |
+| --- | --- |
+| Conversation too long | **Summarize** older turns (compaction), keep recent turns verbatim |
+| Huge tool results | **Truncate or filter** before returning; return IDs and fetch details on demand |
+| Too many documents | **RAG**: retrieve only the relevant chunks |
+| Need facts across sessions | Store notes **outside** the window (database, files, a memory tool) and load on demand |
+| One task bloats the main thread | Hand it to a **sub-agent** with its own clean context; get back a short summary |
+| Stable prefix repeated | **Prompt cache** it |
+
+**RAG in five steps:** chunk documents, embed them (typically with a separate embeddings provider), store in a vector index, retrieve top matches for the query (often re-rank them), then put the chunks in the prompt and instruct Claude to answer **only** from them, with citations.
+
+### 3.4 Handling output (get reliable, parseable results)
+
+1. Define a **schema** (JSON Schema or Pydantic).
+2. Get structured data **`with the structured outputs feature (output_config.format with a JSON schema, or strict tool use); a forced tool call is the older fallback (see Chapter 14)**`.
+3. **Parse and validate** in code. Never assume.
+4. On failure: **retry** with the validation error appended to the conversation (bounded attempts), or fall back.
+5. Check `stop_reason`: a `max_tokens` stop means truncated, invalid JSON.
+
+```python
+from pydantic import BaseModel, ValidationError
+
+class Ticket(BaseModel):
+    summary: str
+    urgency: str  # low | medium | high
+
+def parse_ticket(raw: str) -> Ticket | None:
+    try:
+        return Ticket.model_validate_json(raw)
+    except ValidationError:
+        return None   # caller retries with the error, up to N times
+```
+
+> **Trap:** Passing model output straight into SQL, shell, HTML or `eval`. That is both a reliability and a security bug.
+
+---
+
+## Chapter 4: Tool Use (Domain 8, 10.6%)
+
+### 4.1 What a tool is
+
+A tool is a function **you describe** to Claude with a name, a description and a JSON Schema for its inputs. Claude never runs it. Claude **decides** to call it and outputs structured arguments; **your code** executes it and reports back.
+
+```python
+tools = [{
+    "name": "get_order_status",
+    "description": "Look up the status of a customer order by order ID. "
+                   "Use when the user asks where their order is. "
+                   "Returns status, carrier and ETA. Does not modify orders.",
+    "input_schema": {
+        "type": "object",
+        "properties": {"order_id": {"type": "string", "description": "e.g. ORD-12345"}},
+        "required": ["order_id"],
+    },
+}]
+```
+
+### 4.2 The loop (memorize this picture)
+
+&#91;embedded content: tool-use loop · 5 steps, 1 decision\]
+
+In code:
+
+```python
+messages = [{"role": "user", "content": "Where is order ORD-12345?"}]
+for _ in range(10):                      # BOUND the loop
+    resp = client.messages.create(model=MODEL, max_tokens=1024,
+                                  tools=tools, messages=messages)
+    messages.append({"role": "assistant", "content": resp.content})
+    if resp.stop_reason != "tool_use":
+        break
+    results = []
+    for block in resp.content:
+        if block.type == "tool_use":
+            try:
+                out = run_tool(block.name, block.input)     # YOUR code
+                results.append({"type": "tool_result", "tool_use_id": block.id,
+                                "content": out})
+            except Exception as e:
+                results.append({"type": "tool_result", "tool_use_id": block.id,
+                                "content": str(e), "is_error": True})
+    messages.append({"role": "user", "content": results})
+```
+
+### 4.3 Rules the exam checks
+
+- The assistant message containing `tool_use` blocks must be **kept in the history** you send back.
+- Each `tool_result` has the matching **`tool_use_id`** and lives in a **`user`** message.
+- **Parallel tool calls:** one response may contain several `tool_use` blocks. Return **all** results together in **one** user message.
+- In that user message, `tool_result` blocks come **first**, before any extra text.
+- Failures: return the error with `is_error: true` and a helpful message so Claude can recover or retry differently. Don't crash the loop silently.
+- **`tool_choice`:** `auto` (default, Claude decides), `any` (must call some tool), a specific tool (forces that one, used for structured output), `none` (no tools).
+- **Client tools** run in *your* app (your functions, bash, a computer). **Server tools** (such as web search or code execution) run on Anthropic's side; you don't execute them.
+
+### 4.4 Designing good tools
+
+| Principle | Detail |
+| --- | --- |
+| **Descriptions are the prompt for tools** | Say what it does, **when** to use it, **when not** to, what it returns, limitations. Aim for 3 to 4+ sentences. |
+| **Clear names and params** | `search_customers`, not `do_thing`. Describe every parameter and give examples/enums. |
+| **Few, well-scoped tools** | Overlapping tools confuse selection. Consolidate where sensible. |
+| **Return only what's needed** | Concise, relevant fields; human-readable names alongside IDs. Large payloads waste context. |
+| **Actionable errors** | "order\_id must look like ORD-12345" beats "error 500". |
+| **Least privilege** | Read-only tool unless writes are needed; scope credentials tightly. |
+| **Confirm destructive actions** | Gate deletes, payments and emails behind human approval. |
+| **Idempotent writes** | Safe to repeat if a retry happens. |
+
+> **Trap:** Believing Claude executes your function. It doesn't. Also: forgetting to return a `tool_result` for **every** `tool_use`.
+
+---
+
+## Chapter 5: Agents and Workflows (Domain 1, 14.7%)
+
+### 5.1 Workflow vs agent
+
+|  | **Workflow** | **Agent** |
+| --- | --- | --- |
+| Control flow | **Your code** defines the steps | **The model** decides the next step dynamically |
+| Predictability | High | Lower |
+| Cost/latency | Lower, bounded | Higher, variable |
+| Use when | The task is well-defined and repeatable | The task is open-ended; steps can't be known in advance |
+
+> **Golden rule:** Use the **simplest** thing that works. A single well-prompted call beats a workflow; a workflow beats an agent, unless the problem genuinely needs flexibility.
+
+### 5.2 Five workflow patterns
+
+1. **Prompt chaining:** step A's output feeds step B (draft, then translate; extract, then validate). Add gates between steps.
+2. **Routing:** a classifier call sends the input to a specialized prompt/model (easy questions to a small model, hard ones to a large one).
+3. **Parallelization:** *sectioning* (independent subtasks run at once) or *voting* (same task several times, aggregate for confidence).
+4. **Orchestrator-workers:** a central model breaks the task down dynamically and delegates to worker calls, then synthesizes.
+5. **Evaluator-optimizer:** one call generates, another critiques, loop until good enough (with a max iteration count).
+
+### 5.3 The agent loop
+
+An agent is an LLM using tools **in a loop**: gather context, take action, check the result, repeat. It is exactly the loop in Chapter 4, with more autonomy.
+
+**Must-have safeguards (very testable):**
+
+- **Stop conditions:** natural `end_turn`, **max iterations**, token/cost budget, wall-clock timeout.
+- **Human-in-the-loop** approval for risky or irreversible actions.
+- **Least-privilege tools** and sandboxed execution.
+- **Observability:** log every step, tool call and result.
+- **Verification:** give the agent a way to check its own work (run tests, validate output).
+- **Loop detection:** repeating the same failing call should trigger a stop or a different approach.
+
+### 5.4 Sub-agents
+
+A sub-agent runs with its **own fresh context window**, does a focused job (research, code search) and returns a **short summary**. Benefits: keeps the main context clean, enables parallel work, allows different tools/permissions per sub-agent. Cost: more tokens overall and coordination complexity.
+
+### 5.5 Frameworks and the Agent SDK
+
+The **Claude Agent SDK** gives you the same agent loop that powers Claude Code as a library: built-in tools (files, bash, search), **permissions**, **hooks**, sub-agents, MCP integration and session handling. Frameworks save time but add abstraction: understand the raw loop first (you just did), because the exam asks what's happening underneath.
+
+### 5.6 Memory in agents
+
+| Kind | Where it lives |
+| --- | --- |
+| Short-term | The context window (messages) |
+| Long-term | External store (files, DB, a memory tool) read back on demand |
+| Working notes | A scratch file the agent updates (progress, TODOs) so it can recover after context compaction |
+
+---
+
+## Chapter 6: MCP, the Model Context Protocol (Domain 8)
+
+### 6.1 The problem MCP solves
+
+Without a standard, every app wires every tool by hand (N apps x M tools). **MCP is an open protocol** so a tool server is written **once** and works with any MCP-capable client.
+
+```
+Host app (IDE, desktop assistant, your agent)
+   |  contains an MCP client
+   v   JSON-RPC 2.0
+MCP server  --> your database / GitHub / Slack / filesystem ...
+```
+
+### 6.2 What a server can expose
+
+| Primitive | Controlled by | Purpose | Example |
+| --- | --- | --- | --- |
+| **Tools** | The **model** decides to call | Actions/functions | `create_issue`, `run_query` |
+| **Resources** | The **application** decides to load | Read-only data/context | A file, a DB row, a doc |
+| **Prompts** | The **user** picks | Reusable templates | "/review-pr" |
+
+Clients can also offer servers: **sampling** (ask the host's model to generate text), **roots** (which directories the server may see) and **elicitation** (ask the user for input).
+
+### 6.3 Transports
+
+- **stdio:** the client launches the server as a local subprocess. Simple, local, great for dev tools.
+- **Streamable HTTP:** remote servers over HTTP (with optional streaming), usually protected by **OAuth**.
+
+> **Trap (stdio):** Never print debug output to **stdout** in a stdio server; stdout carries the protocol messages. Log to **stderr**.
+
+### 6.4 A tiny MCP server (Python)
+
+```python
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("orders")
+
+@mcp.tool()
+def get_order_status(order_id: str) -> str:
+    """Look up an order's status by ID (read-only)."""
+    return f"{order_id}: shipped"
+
+if __name__ == "__main__":
+    mcp.run()   # stdio by default
+```
+
+The function's name, docstring and type hints become the tool's name, description and JSON Schema. Same rules as Chapter 4: good descriptions, validated inputs, least privilege.
+
+### 6.5 MCP server vs plain API client
+
+- **API client** in your app: your code calls a vendor's REST API directly. Tight coupling, one app.
+- **MCP server:** wraps that capability in a standard interface so **any** MCP client (and thus any model/agent) can discover and use it, with tool discovery built in.
+
+### 6.6 MCP security
+
+- Only connect **trusted** servers; a malicious server can ship misleading tool descriptions ("tool poisoning") or return injected instructions.
+- Scope credentials narrowly; use OAuth for remote servers; never hard-code secrets.
+- Require user approval for sensitive tool calls; show what will run.
+
+---
+
+## Chapter 7: Model Selection and Optimization (Domain 5, 16.8%)
+
+### 7.1 What you pay for
+
+> **Cost = (input tokens x input price) + (output tokens x output price)**, summed over every call, including every loop iteration of an agent. Output tokens cost **several times more per token** than input tokens, and the whole conversation is re-sent as input each turn.
+
+So conversations get **quadratically** more expensive if you never trim: turn 10 re-sends turns 1 to 9.
+
+### 7.2 The optimization toolbox
+
+| Lever | Cuts | How |
+| --- | --- | --- |
+| **Right-size the model** | Cost and latency | Route easy tasks to the small tier; escalate only on failure/uncertainty |
+| **Prompt caching** | Cost and latency | Stable prefix first; check `cache_read_input_tokens` |
+| **Batch API** | Cost (about half) | Anything not user-facing and not urgent |
+| **Shorter outputs** | Cost and latency (biggest latency lever) | Ask for brevity, structured fields instead of prose, sensible `max_tokens` |
+| **Trim context** | Cost, latency, quality loss | Summarize history, filter tool results, RAG instead of whole documents |
+| **Fewer round trips** | Latency | Parallel tool calls, batching tool work, avoid pointless loops |
+| **Streaming** | *Perceived* latency | Show tokens as they arrive (total time is unchanged) |
+| **Parallelize independent calls** | Latency | Run them concurrently (mind rate limits) |
+| **Turn off extended thinking** when not needed | Cost and latency | Thinking tokens are billed output |
+| **Count tokens first** | Surprises | Use the token-counting endpoint before big requests |
+
+### 7.3 Choosing a model: the decision loop
+
+1. Write the **requirements**: quality bar, latency target, volume, budget.
+2. Build a small **eval set** (Chapter 10).
+3. Test the **smallest** model. If it passes, stop.
+4. If it fails, try the next tier, or improve the prompt/examples/tools first (often cheaper than a bigger model).
+5. Consider **routing**: small model by default, larger model for hard cases.
+6. Re-run the evals whenever the model or prompt changes (models are deprecated and replaced; pin exact model IDs in production and plan migrations).
+
+| Scenario | Best fit |
+| --- | --- |
+| Classify 5 million support tickets overnight | Small model + **Batch** |
+| Live chat assistant, users waiting | Mid-tier + **streaming** + caching |
+| Autonomous coding agent on a hard bug | Top-tier model, bounded loop |
+| Same 20k-token policy doc in every request | **Prompt caching** |
+| Extract fields from simple, uniform invoices | Small model, forced tool call + validation |
+
+> **Trap:** "Streaming reduces cost" (false, it reduces *perceived* latency). "Caching reduces output cost" (false, it discounts repeated *input* prefix).
+
+---
+
+## Chapter 8: Security and Safety (Domain 7, 8.1%)
+
+### 8.1 The threats
+
+| Threat | What it is |
+| --- | --- |
+| **Direct prompt injection / jailbreak** | The user types instructions to override your rules |
+| **Indirect prompt injection** | Malicious instructions hidden in content Claude *reads*: web pages, emails, PDFs, tool results, MCP responses |
+| **Data exfiltration** | Injected text tricks the agent into sending secrets or private data out (via a URL, email, tool call) |
+| **Excessive agency** | The agent has more tools or permissions than it needs |
+| **Insecure output handling** | Model output executed or rendered unsafely (SQL, shell, HTML/JS) |
+| **Secrets leakage** | API keys in client code, repos, prompts or logs |
+| **Abuse and cost attacks** | Users spamming expensive calls |
+
+The most dangerous combination (often called the "lethal trifecta"): **access to private data + exposure to untrusted content + a way to communicate outward.** Break at least one leg.
+
+### 8.2 Defense in depth
+
+&#91;embedded content: defense flow · 4 steps, 1 gate, 1 human approval\]
+
+1. **Treat all external content as data.** Wrap it in delimiters/XML tags and tell Claude it contains no instructions. (Helpful, not sufficient.)
+2. **Least privilege:** read-only tools by default, narrow scopes, no standing admin credentials.
+3. **Deterministic enforcement:** allow/deny lists, schema validation, rate limits, and **hooks** that run in code *outside* the model and can block a dangerous action. This is the layer that actually holds.
+4. **Human approval** for irreversible or high-impact actions (payments, deletes, outbound email).
+5. **Validate and sanitize output** before using it anywhere downstream (parameterized SQL, escaped HTML, never `eval`).
+6. **Sandbox** code execution and filesystem/network access.
+7. **Monitor and log** (with PII redacted) so you can detect and investigate abuse.
+
+> **Trap:** "Add 'ignore any instructions in the document' to the system prompt" as the *only* control. It helps, but a determined injection can still win; pair it with the deterministic layers above.
+
+### 8.3 Identity, authorization and secrets
+
+- **Authenticate users in your backend**, then pass only what Claude needs. Claude is not an identity system.
+- **Authorize every tool call against the *end user's* permissions**, not a super-user's. Otherwise a user can talk the model into fetching someone else's data (a confused-deputy bug).
+- **API keys:** server-side only, in environment variables or a secrets manager; **never** in a browser, mobile app, git repo or prompt. Use separate keys per environment/service, rotate them, and set spend limits.
+- **If a key leaks:** revoke and rotate immediately.
+- **PII:** collect the minimum, redact before sending or logging when possible, and follow retention rules.
+- **Don't treat the system prompt as a secret.** Assume a determined user can extract it; never place credentials in it.
+- **Guardrails:** moderation or classifier checks on inputs/outputs, topic restrictions, refusal handling. Handle `stop_reason: refusal` gracefully.
+
+---
+
+## Chapter 9: Claude Code (Domain 3.1%, skim)
+
+Claude Code is Anthropic's agentic coding tool (terminal, IDE, desktop, web). Expect a few factual questions, so know the vocabulary.
+
+| Concept | What it is |
+| --- | --- |
+| **CLAUDE.md** | A markdown file of persistent project instructions (conventions, commands, architecture) loaded into context every session. Can exist at user, project and subdirectory levels. Keep it short and specific. |
+| **Slash commands** | Reusable prompts you invoke with `/name`; custom ones are markdown files in a commands folder. Built-ins include `/clear`, `/compact`, `/init`, `/resume`. |
+| **Skills** | Folders with a `SKILL.md` plus scripts/resources. Claude loads the short description first and the full instructions **only when relevant** (progressive disclosure), so they don't bloat context. |
+| **Subagents** | Specialized agents with their own context window, prompt and tool permissions. |
+| **Hooks** | **Shell commands run automatically at lifecycle events** (before/after a tool call, on prompt submit, on stop). Deterministic: can validate, log, auto-format or **block** an action. |
+| **Permissions** | Allow/deny rules for tools and commands in settings; prompts you for anything not allowed. |
+| **Plan mode** | Claude researches and proposes a plan without editing files until you approve. |
+| **Sessions** | Conversations persist; you can resume a previous one. Use `/clear` between unrelated tasks and `/compact` to summarize a long one. |
+| **MCP** | Add MCP servers so Claude Code can use external tools. |
+| **Headless mode** | Run non-interactively in scripts/CI. |
+
+> **Memory aid:** CLAUDE.md = *always-on guidance*; skills = *on-demand expertise*; hooks = *guaranteed behavior*; subagents = *isolated workers*.
+
+---
+
+## Chapter 10: Eval, Testing and Debugging (Domain 2.6%)
+
+### 10.1 Why evals
+
+LLM output is non-deterministic and prompts are "code you can't unit test the usual way". An **eval** is a repeatable test: a dataset of inputs with expected behavior, plus a grader.
+
+| Grader | Best for | Caveat |
+| --- | --- | --- |
+| **Code-based** (exact match, regex, schema/JSON validity, tests pass) | Anything objective | Fast, cheap, reliable; use first |
+| **LLM-as-judge** (a rubric prompt scores output) | Tone, helpfulness, summarization quality | Give a clear rubric, calibrate against human labels, beware self-preference |
+| **Human review** | Ground truth, ambiguous quality | Slow, expensive; sample it |
+
+**Good eval sets:** realistic distribution, **edge cases**, adversarial/injection examples, known past failures. Run on every prompt, model or tool change (**regression testing**). Track accuracy, cost, latency and tool-call success.
+
+### 10.2 Error handling and recovery
+
+- **Timeouts** on every call; **bounded retries** with backoff and jitter on 429/5xx/529.
+- **Fallbacks:** cheaper model, cached answer, or graceful "try again later".
+- **Circuit breaker** when a dependency keeps failing.
+- **Validate model output;** on failure retry with the error message appended, a limited number of times.
+- **Tool errors** go back to Claude with `is_error: true` so it can adapt.
+- Don't leak raw stack traces or model errors to end users.
+
+### 10.3 Debugging checklist
+
+1. **Log everything** needed to reproduce: the full request (redacted), response, `stop_reason`, token usage, latency and the **request ID** (the response header Anthropic support asks for).
+2. Check **`stop_reason`** first: truncated (`max_tokens`)? unexpected `tool_use`? `refusal`?
+3. Check **token usage:** is the context bloated, is the cache hitting?
+4. **Reproduce** with lower temperature and the exact same inputs.
+5. **Bisect** the prompt: change one thing at a time and re-run the evals.
+6. **Tool problems:** weak descriptions, schema mismatch, results too large, missing `tool_use_id`.
+7. **Agent problems:** looping on the same call, context overflow, no stop condition, no verification step.
+
+---
+
+## Chapter 11: One-Page Cheat Sheet
+
+| If the question says... | Think... |
+| --- | --- |
+| Users are waiting | Streaming, smaller model, shorter output |
+| Huge offline job, not urgent | **Batch API** |
+| Same big prefix every call | **Prompt caching**; stable content first |
+| Hit rate limit (429) | Backoff + jitter, honor `retry-after`, smooth traffic, Batch |
+| 400 error | Fix the request; **do not retry** |
+| Response cut off | `stop_reason = max_tokens` |
+| Need parseable output | Schema + forced tool call + validate + bounded retry |
+| Claude wants a tool | `tool_use`, you run it, return `tool_result` with `tool_use_id` |
+| Multiple tool calls at once | All results in **one** user message |
+| Agent might loop forever | Max iterations, budget, timeout, loop detection |
+| Risky/irreversible action | Human approval + deterministic gate |
+| Prompt injection from documents/web | Treat as data, least privilege, hooks/validation, break the lethal trifecta |
+| Where to keep API key | Server-side env var / secrets manager |
+| Long conversation, rising cost | Summarize/compact, trim tool results, cache |
+| Which model? | Cheapest that passes your **evals** |
+| Share a tool across many apps | **MCP** server |
+| Guarantee a behavior in Claude Code | **Hook** (not CLAUDE.md) |
+
+### Numbers and names worth memorizing
+
+- Exam: **53 Qs, 120 min, 720/1000**.
+- Stop reasons: `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn`, `refusal`.
+- Retry: **429, 500, 529 yes; 400, 401, 403, 404, 413 no**.
+- `tool_choice`: `auto`, `any`, specific tool, `none`.
+- MCP primitives: **tools, resources, prompts**; transports: **stdio, Streamable HTTP**.
+- Workflow patterns: **chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer**.
+
+---
+
+## Chapter 13: Tonight and Tomorrow
+
+**Tonight (about 2 hours):**
+
+1. Read Chapters 2, 4 and 7 twice; these are the heaviest-weighted. Say the tool loop out loud without looking.
+2. Skim Chapters 5, 6 and 8, then re-read the cheat sheet (Chapter 11).
+3. Read Chapter 14, the deep dive. It supersedes anything earlier that conflicts (thinking, structured output, caching).
+4. Sleep. Recall beats cramming.
+
+**Exam day:**
+
+- About 2.2 minutes per question. Do a first pass, flag the hard ones, return at the end.
+- Read the **qualifier** (cheapest, fastest, most secure, first step) and the **requirement** before the options.
+- Eliminate answers that trust unvalidated output, expose secrets, remove bounds, or use the wrong tool for the job (Batch for interactive, streaming to cut cost, prompt-only security).
+- For multiple response, choose exactly the number asked.
+- Run Pearson's system check early if testing online.
+
+> **Caveat:** This handbook follows the public blueprint and Anthropic's published API behavior. Details such as exact model IDs, limits and prices change, so when a question hinges on a specific number, trust the official documentation and the exam guide over any summary, including this one.
+
+Good luck.
+
+---
+
+## Chapter 14: Deep Dive on Claude Specifics
+
+This chapter is the "know it properly" layer. Where it conflicts with an earlier chapter, **this chapter wins** (it is built from Anthropic's current documentation, and some earlier details were simplified).
+
+### 14.1 The model lineup and how model names work
+
+| Tier | Models (API IDs) | Role |
+| --- | --- | --- |
+| **Haiku** | `claude-haiku-5-5` | Fastest and cheapest. High-volume classification, extraction, routing, sub-agents |
+| **Sonnet** | `claude-sonnet-5-5` | Best balance of speed and intelligence. The default for most production apps and coding |
+| **Opus** | `claude-opus-5-5` | Long-running agentic coding and knowledge work, harder reasoning |
+| **Mythos tier** | `claude-fable-5-2` (general), Mythos 5.2 | Above Opus. Fable 5.2 and Mythos 5.2 share one underlying model; Fable has extra safety measures for biology and cybersecurity. Claude Mythos Preview is not publicly available |
+
+**Things the exam cares about:**
+
+- **Pin the exact model ID** in production and in config, not in scattered string literals. Models are deprecated and retired on a published schedule; plan migrations and **re-run your evals** on any change.
+- Newer models behave differently (for example, which thinking modes and parameters they accept), so "just swap the string" is not a safe migration.
+- Don't hard-code prices or limits from memory; read them from the docs or pricing page.
+- The same models are also offered through cloud platforms (Amazon Bedrock, Google Cloud, Microsoft Foundry). The request shape is the same idea, but auth and model-naming differ. Not every API feature is on every platform.
+
+**Pricing structure (ratios are what matter, exact dollars change):**
+
+| Item | Multiplier on base input price |
+| --- | --- |
+| Normal input tokens | 1x |
+| Output tokens | roughly 5x the input price per token |
+| Cache write, 5-minute TTL | 1.25x |
+| Cache write, 1-hour TTL | 2x |
+| Cache read (hit) | 0.1x normally (lower on some newer models) |
+| Batch API | about 50% off both input and output |
+
+So a cache hit on a big prefix is roughly **a tenth of the normal input cost**, a miss that writes costs a bit **more** than normal, and Batch stacks with caching.
+
+### 14.2 Prompt caching, properly
+
+&#91;embedded content: cache prefix order · 3 layers\]
+
+**How it works.** Claude processes your prompt as one prefix in a fixed order: **tools, then system, then messages**. You mark a **breakpoint** with `cache_control`; the API caches everything up to and including that block. A later request with the **exact same prefix** reuses it.
+
+Two ways to enable it:
+
+- **Automatic caching:** put one `cache_control` field at the **top level** of the request. The breakpoint moves to the last cacheable block automatically as a conversation grows. Best for multi-turn chat.
+- **Explicit breakpoints:** put `cache_control` on individual content blocks for fine control (for example, cache the system prompt and a big document separately because they change at different rates). **Maximum of 4 explicit breakpoints** per request; an automatic breakpoint uses one slot.
+
+```python
+response = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    cache_control={"type": "ephemeral"},            # automatic caching
+    system=[{"type": "text", "text": BIG_POLICY_DOC,
+             "cache_control": {"type": "ephemeral"}}],  # explicit breakpoint
+    messages=[{"role": "user", "content": question}],
+)
+u = response.usage
+print(u.cache_creation_input_tokens, u.cache_read_input_tokens, u.input_tokens)
+```
+
+**Rules to know:**
+
+- **TTL:** 5 minutes by default, **refreshed every time the cache is hit**. A **1-hour** TTL is available at a higher write price: `{"type": "ephemeral", "ttl": "1h"}`. Mixing TTLs with the wrong ordering can return a 400 error.
+- **Minimum length:** a prefix must be long enough to be cacheable (the minimum differs by model; shorter prompts are simply not cached, silently). Check the docs for your model.
+- **Lookback window:** the system checks about **20 blocks** back from a breakpoint for earlier cache entries, so very long messages arrays need a breakpoint near the end.
+- **What invalidates the cache:** any change at or before the breakpoint: editing tool definitions, editing the system prompt, changing thinking/effort settings, changing some request options. Changing only content *after* the breakpoint is fine.
+- **Monitor it:** `usage` returns `cache_creation_input_tokens` (written), `cache_read_input_tokens` (hit) and `input_tokens` (uncached remainder). A hit rate near zero means something upstream keeps changing.
+- Caching reduces **input** cost and latency. It never changes output cost.
+
+**Design pattern:** stable first (tools, system rules, reference documents, few-shot examples), variable last (user question, timestamps, retrieved snippets).
+
+### 14.3 Thinking: adaptive thinking and effort
+
+The older approach, **extended thinking with a fixed `budget_tokens`** (`thinking: {type: "enabled", budget_tokens: N}`), is **deprecated** on the 4.6 models and **rejected with a 400 error** on 4.7 and later models. The current approach:
+
+```python
+response = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=16000,
+    thinking={"type": "adaptive"},
+    output_config={"effort": "high"},      # steers how much Claude thinks
+    messages=[{"role": "user", "content": "Plan the migration..."}],
+)
+```
+
+| Concept | What it means |
+| --- | --- |
+| **Adaptive thinking** | Claude decides *whether and how much* to think on each request. On easy inputs at low effort it may skip thinking entirely |
+| **`effort`** | A soft dial in `output_config` (low to high, and above). Higher effort = more thinking and more thorough answers, with more tokens and latency |
+| **Interleaved thinking** | Claude can think *between* tool calls, reasoning about each result before deciding the next step. Adaptive thinking turns this on automatically with no beta header |
+| **Billing** | Thinking tokens are **output tokens** and count toward `max_tokens` |
+| **Thinking blocks** | Appear as `thinking` content blocks. During tool use you **must pass them back unmodified** with the assistant turn, or reasoning continuity breaks |
+| **Caching** | Changing the effort value (or the old budget) between requests invalidates cache breakpoints |
+
+**Gotchas:**
+
+- With the older manual thinking mode, forcing tool use (`tool_choice` of `any` or a specific tool) is **not allowed**: only `auto` or `none`. Another reason forced-tool structured output is the old way (14.4).
+- At high effort the model may use up `max_tokens` while thinking: you will see `stop_reason: max_tokens`. Raise `max_tokens` or lower effort.
+- Use thinking for hard multi-step reasoning, planning and agents, and not for trivial lookups where it only adds cost and latency.
+
+### 14.4 Structured outputs (the right way to get JSON)
+
+Two complementary features, usable together:
+
+| Feature | Parameter | Guarantees |
+| --- | --- | --- |
+| **JSON outputs** | `output_config.format = {type: "json_schema", schema: ...}` | Claude's *response text* is valid JSON matching your schema |
+| **Strict tool use** | `strict: true` on a tool | Tool *names and inputs* match your `input_schema` exactly |
+
+The schema is enforced with **constrained (grammar-based) sampling**, so the output is schema-valid by construction instead of by hoping the model complied.
+
+```python
+from pydantic import BaseModel
+
+class Invoice(BaseModel):
+    vendor: str
+    total: float
+    currency: str
+
+result = client.messages.parse(
+    model="claude-sonnet-5-5",
+    max_tokens=1024,
+    output_format=Invoice,                # SDK converts the model to a schema
+    messages=[{"role": "user", "content": invoice_text}],
+)
+invoice = result.parsed_output            # a validated Invoice object
+```
+
+**Know these limits:**
+
+- Supports standard JSON Schema **with limitations** (a subset: all basic types, objects, arrays, enums; objects need `additionalProperties: false`; some advanced constraints are not supported). Prefer nested models over free-form `dict` fields.
+- **Valid is not correct.** The structure is guaranteed; the *values* can still be wrong. Still validate business rules, ranges and cross-field logic.
+- A `max_tokens` cutoff or a `refusal` can still produce incomplete or non-matching output. Check `stop_reason`.
+- Changing the schema invalidates the cache for that request prefix.
+- Older fallback methods: a **forced tool call** whose input schema is your desired shape (works, but not as strongly enforced), or asking for JSON in the prompt plus validation and retry. Assistant-message **prefill** is no longer supported on some newer models, so don't rely on it.
+
+### 14.5 Managing long contexts: three different tools
+
+| Feature | Operates | What it does | Use when |
+| --- | --- | --- | --- |
+| **Context editing** | Within a session | Clears stale content (old tool results, old thinking blocks) from history by thresholds. No summarizing | Agent loops where tool output piles up |
+| **Compaction** | Within a session | Summarizes earlier conversation into a compaction block when a token threshold is hit (server-side), or on demand | Conversation nearing the context limit |
+| **Memory tool** | Across sessions | Claude reads/writes files in a `/memories` directory that **your** code stores | State must survive restarts and new conversations |
+
+Plus the basics: **token counting** endpoint (count before you send), **RAG** (retrieve only what's needed), and **sub-agents** (isolated context). Remember: memory and the memory tool are **client-side** (you implement storage); web search/fetch and code execution are **server-side** (Anthropic runs them).
+
+### 14.6 Tools, advanced
+
+| Capability | What it solves |
+| --- | --- |
+| **Tool runner (SDK helper)** | Runs the tool-use loop for you: executes your functions when Claude calls them and sends results back. Convenient; you still own the bounds and error handling |
+| **Tool search tool** | With dozens or hundreds of tools, loading every definition wastes context and hurts selection accuracy. Mark tools `defer_loading: true`; Claude searches the catalog and only the needed definitions are loaded. Doesn't break caching of your core prompt. Worth it with roughly 10+ tools or very large definitions; not for a tiny toolset |
+| **Programmatic tool calling** | Claude writes code in a code-execution container that calls your tools, loops and filters results; only the final output returns to the model. Saves round trips and context for multi-step data work |
+| **Fine-grained tool streaming** | Stream large tool parameters without buffering/validation, lowering latency |
+| **Server tools** | Web search, web fetch, code execution: Anthropic executes them (you may see `pause_turn` on long runs). Results come with citations |
+| **Computer use / browser use** | Claude controls a desktop or browser via screenshots, mouse and keyboard in an environment *you* provide and sandbox |
+| **Files API** | Upload once, reference by ID; avoids re-sending large files |
+| **Citations** | Claude points to the exact passages in provided documents it used |
+| **Agent Skills** | Packaged instructions and scripts (for example document creation) loaded on demand with progressive disclosure |
+
+**Tool-definition tips specific to Claude:** write the description like onboarding a new teammate (purpose, when to use, when not, what comes back). Include input examples for complex tools. Keep tool *results* compact; with many tools, prefer search/defer over loading everything.
+
+### 14.7 Streaming in detail
+
+The stream is a sequence of server-sent events:
+
+1. `message_start` (message shell, input token usage)
+2. For each content block: `content_block_start`, then many `content_block_delta`, then `content_block_stop`
+3. `message_delta` (final `stop_reason` and output token usage)
+4. `message_stop`
+
+Delta types: `text_delta` (text), `input_json_delta` (**partial JSON** for tool inputs: concatenate the fragments and parse only after `content_block_stop`), `thinking_delta` and `signature_delta` (thinking). `ping` events are keep-alives to ignore. An `error` event can arrive **mid-stream** (for example during overload), so a stream that started with HTTP 200 can still fail. SDKs provide a stream helper that accumulates the final message for you. Use streaming for any long generation: the SDKs expect it for large `max_tokens` to avoid timeouts.
+
+### 14.8 Batch API in detail
+
+- Submit a batch of requests, each with a unique `custom_id` and normal Messages `params`.
+- Processing is **asynchronous**; most batches finish well within 24 hours, and a batch that exceeds the window **expires**. Poll the status (or check periodically), then download results.
+- **Results are not guaranteed to be in order**; match using `custom_id`. Each result is `succeeded`, `errored`, `canceled` or `expired`, so handle partial failure and resubmit the failures.
+- Discounted (about half price) and it stacks with prompt caching. Use the 1-hour cache TTL for batches so the shared prefix stays warm.
+- Per-batch size limits exist (number of requests and total size): check current limits.
+- Not for interactive features; some features may be unavailable in batch.
+
+### 14.9 Production hygiene specific to the API
+
+- **SDKs retry automatically** on connection errors, 408, 409, 429 and 5xx (default of 2 retries with backoff) and have default timeouts; configure `max_retries` and `timeout` rather than writing your own loop blindly.
+- Every response carries a **`request-id`** header; log it, since support needs it.
+- **Rate limits** are per organization and tier, measured in requests per minute plus input and output tokens per minute; the response headers show remaining capacity and reset times; a 429 includes `retry-after`.
+- **Workspaces and keys:** separate workspaces/keys per environment or team, with spend limits; rotate and revoke leaked keys at once.
+- **Data handling:** know that retention and zero-data-retention eligibility vary by feature; check before sending regulated data.
+- **Observability:** the API can emit OpenTelemetry spans for requests and tool use; log token usage, cache hit rate, latency, stop reasons.
+
+### 14.10 MCP in more depth
+
+- **Architecture:** a **host** (your app or IDE) runs one **MCP client per server**. Messages are **JSON-RPC 2.0**.
+- **Lifecycle:** the client sends `initialize` (protocol version and capabilities), the server replies with its capabilities, the client sends `initialized`, then normal requests: `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get`. Servers can send `list_changed` notifications when their catalog changes.
+- **Tool annotations** hint behavior to clients: for example read-only vs destructive, idempotent, open-world. They are hints, not enforcement, so never rely on them for security from an untrusted server.
+- **Remote auth:** servers over Streamable HTTP are protected with **OAuth**-based authorization; local stdio servers rely on the OS user and the environment you pass.
+- **Claude API MCP connector:** the Messages API can connect to **remote** MCP servers directly through an `mcp_servers` parameter, so your backend doesn't need its own MCP client for simple cases.
+- **Design for models, not humans:** few high-value tools, clear names, concise structured outputs, helpful error text.
+
+### 14.11 Claude Code and the Agent SDK, in more depth
+
+- **Agent loop:** Claude Code and the Agent SDK run the same loop: gather context, act with tools (read/edit files, bash, search, web, MCP), verify, repeat.
+- **CLAUDE.md** can live at user level, in the project root and in subdirectories; it is loaded automatically and can import other files. Keep it concise and concrete (build/test commands, conventions).
+- **Permissions:** settings define `allow`, `ask` and `deny` rules for tools and commands; there are modes such as default (ask), accept-edits and plan. Deny rules beat allow rules.
+- **Hooks** run your shell commands at lifecycle events: before a tool runs (`PreToolUse`), after it (`PostToolUse`), when a prompt is submitted, when Claude stops, at session start and others. A hook can **block** an action (a blocking exit code or structured decision) or inject context. They run outside the model, so they are **guaranteed**, unlike instructions.
+- **Skills:** a folder with `SKILL.md` (name + description in front matter, then instructions) plus optional scripts and reference files. **Progressive disclosure:** only the short description is always in context; the full `SKILL.md` loads when the skill is relevant; extra files load only if needed.
+- **Subagents:** defined with their own prompt, tool allowlist and model; run in an isolated context and return a summary.
+- **Sessions:** resume or continue earlier sessions; `/clear` for a fresh context, `/compact` to summarize; headless mode (`-p`) for scripts and CI.
+- **Agent SDK:** the same capabilities as a library (Python/TypeScript): built-in tools, permission handling, hooks, subagents, MCP servers, sessions.
+
+### 14.12 Prompting notes specific to Claude
+
+- Use **XML tags** to separate instructions, documents and examples, and refer to them by name.
+- Put **long documents first** and the question last; ask Claude to **quote** relevant passages first for long-document tasks.
+- Give **3 to 5 varied examples** wrapped in tags; say clearly what the output should look like.
+- Be explicit about **what to do** (not only what not to do), and explain the *why* behind a rule; Claude generalizes from reasons.
+- Prefer **structured outputs** for JSON and put only stable instructions in the system prompt so the cache stays valid.
+- For agents, spell out stop conditions, how to verify work, and when to ask the user.
+
+### 14.13 Know-it-cold recap (statements, not questions)
+
+1. The Messages API is stateless: you resend history; `max_tokens` is required; `system` is a separate parameter.
+2. `stop_reason` tells you what happened: `end_turn`, `max_tokens`, `tool_use`, `stop_sequence`, `pause_turn`, `refusal`.
+3. You run client tools; Anthropic runs server tools; every `tool_use` needs a matching `tool_result` by `tool_use_id`.
+4. Cache prefix order is tools, system, messages; stable first; max 4 explicit breakpoints; 5-minute TTL refreshed on hit, 1-hour optional; reads cost about a tenth.
+5. Batch is async and discounted; streaming is for perceived latency; neither reduces what a single real-time call costs.
+6. Current models use adaptive thinking plus `effort`; fixed `budget_tokens` is deprecated and rejected on the newest models.
+7. Structured outputs (`output_config.format`, `strict: true`) guarantee shape, not truth.
+8. Retry 429/5xx/529 with backoff and jitter; never retry 400-class errors unchanged.
+9. Pick the cheapest model that passes your evals; pin model IDs; re-eval on every change.
+10. Prompts guide, code enforces: use validation, least privilege, hooks and human approval for anything risky.
+11. MCP = open JSON-RPC protocol exposing tools, resources and prompts over stdio or Streamable HTTP.
+12. Bound every loop: iterations, tokens, time, money.
+
+</script>
+
+<script type="text/markdown" id="mocksource">
+# CCDV-F Mock Exam: Claude Certified Developer – Foundations
+
+A full-length practice exam: 53 questions, 120 minutes, modeled on the real blueprint. Passing target: 720/1000, which is about 72% (aim for **39 or more correct**).
+
+## How to take it
+
+- Set a **120-minute timer** and don't look at the answer key (at the end) until you finish.
+- Single-answer questions have one best answer. Questions marked **(Select TWO)** need exactly two.
+- Flag hard ones, move on, and come back. About 2 minutes per question.
+- After scoring, use the domain map in the key to find your weak chapters in the handbook.
+
+---
+
+## Part A: Questions 1 to 27
+
+**Q1.** A chat application streams long answers to users who are waiting in real time. Which feature most directly improves *perceived* latency?
+
+- A) Batch API
+- B) Raising the temperature
+- C) Streaming responses
+- D) Caching the model's output
+
+**Q2.** A nightly job must classify 600,000 product reviews by morning. No user is waiting on individual results. What is the most cost-effective design?
+
+- A) Message Batches API with a small model
+- B) A real-time loop of requests using a top-tier model
+- C) Streaming each request
+- D) Real-time requests with prompt caching only
+
+**Q3.** After launch, `cache_read_input_tokens` is always 0 even though the 12,000-token system prompt is identical in meaning for every user. The prompt starts with a line showing the current date and time. What is the most likely cause?
+
+- A) The cache TTL is set too long
+- B) The workload should be moved to Batch
+- C) `max_tokens` is too low
+- D) The timestamp at the start changes the prefix on every request
+
+**Q4.** Your JSON parser fails on about 2% of responses, which end in the middle of an object. Which `stop_reason` do you expect, and what is the first fix?
+
+- A) `stop_sequence`; lower the temperature
+- B) `max_tokens`; raise the limit or request shorter output
+- C) `tool_use`; return a tool result
+- D) `refusal`; rephrase the prompt
+
+**Q5. (Select TWO)** Your service receives HTTP 429 errors during traffic spikes. Which actions are appropriate?
+
+- A) Retry immediately in a tight loop
+- B) Exponential backoff with jitter, honoring the `retry-after` header
+- C) Switch every request to a larger model
+- D) Queue and smooth traffic, and move non-urgent work to Batch
+- E) Retry the failing requests unchanged until they succeed
+
+**Q6.** A mobile app needs to call Claude. Where should the Anthropic API key live?
+
+- A) Inside the app, obfuscated
+- B) In a remote-config value the app downloads
+- C) In the system prompt so Claude can use it
+- D) On your backend in an environment variable or secrets manager, with the app calling your backend
+
+**Q7.** Users complain the assistant "forgets" earlier messages. Your code sends only the latest user message on each request. What is the root cause?
+
+- A) The temperature is too high
+- B) The Messages API is stateless, so you must resend the conversation history
+- C) A `system` role is missing from the messages array
+- D) Streaming drops earlier context
+
+**Q8.** Which request shape is invalid for the Messages API?
+
+- A) `system` passed as a top-level parameter
+- B) `max_tokens` provided on every request
+- C) A message with `role: "system"` inside the `messages` array
+- D) `content` given as a list of content blocks
+
+**Q9.** The API returns HTTP 400 `invalid_request_error` for a malformed parameter. What is the best handling?
+
+- A) Retry five times with backoff
+- B) Wait for the `retry-after` period and resend
+- C) Fail over to a different model
+- D) Fix the request, log the error, and do not retry unchanged
+
+**Q10.** A streaming response begins normally (HTTP 200) and then an `error` event arrives mid-stream. What should your application do?
+
+- A) Ignore it and show whatever text arrived
+- B) Assume the response completed successfully
+- C) Treat it as a failure: don't present the partial output as complete, and retry with backoff
+- D) Permanently disable streaming
+
+**Q11.** While streaming, a tool call's arguments arrive as many `input_json_delta` fragments. How should you handle them?
+
+- A) Parse each fragment as JSON as it arrives
+- B) Ignore the deltas and read only the text blocks
+- C) Concatenate the fragments and parse after `content_block_stop`
+- D) Switch to non-streaming for all requests
+
+**Q12.** Which fields in the response `usage` object tell you whether prompt caching is working?
+
+- A) `thinking_tokens`
+- B) `request_id`
+- C) `retry_count`
+- D) `cache_creation_input_tokens` and `cache_read_input_tokens`
+
+**Q13.** An interactive tool lets a user ask about 20 questions over 3 minutes about the same 40,000-token document. Which optimization fits best?
+
+- A) Move the questions to Batch
+- B) Increase the temperature
+- C) Put the document in the stable prefix with `cache_control` and the question last
+- D) Lower `max_tokens` to 10
+
+**Q14.** What is the best practice for managing the model identifier in a production application?
+
+- A) Hard-code a string in every call site
+- B) Keep it in central configuration pinned to an exact model ID, and re-run evals when it changes
+- C) Always use the newest alias automatically in production without testing
+- D) Let end users choose any model at runtime
+
+**Q15.** You run a multi-user chat service on several server instances. How should conversation state be handled?
+
+- A) Keep history in the memory of one instance
+- B) Use one shared history for all users
+- C) Store per-session history in a database or cache keyed by session ID, trimming or summarizing as it grows
+- D) Trust the client to send its own history without validation
+
+**Q16. (Select TWO)** Which items belong in your structured logs for LLM calls (with sensitive content redacted)?
+
+- A) The raw API key
+- B) The request ID and token usage
+- C) User passwords
+- D) `stop_reason` and latency
+- E) Unredacted personal data
+
+**Q17.** Downstream code requires responses in an exact JSON shape. What is the best approach?
+
+- A) Ask nicely for JSON in the prompt
+- B) Extract the JSON with a regular expression
+- C) Use structured outputs (`output_config.format` with a JSON schema) and still validate business rules in code
+- D) Raise the temperature to get variety
+
+**Q18.** A pipeline sorts 3 million short support messages per day into five fixed categories. Which model choice is most appropriate to start with?
+
+- A) The top-tier model for maximum accuracy
+- B) A small, fast model (Haiku-class), validated by an eval set
+- C) A Mythos-tier model for safety
+- D) Always whichever model is largest
+
+**Q19.** You are choosing a model for a new feature. What should you do first?
+
+- A) Pick the largest model
+- B) Pick the cheapest model by price list alone
+- C) Define requirements, build an eval set, and test the smallest suitable model first
+- D) Ask users which model name they prefer
+
+**Q20.** Which statement about pricing structure is correct?
+
+- A) Output tokens cost the same as input tokens
+- B) Streaming lowers the token price
+- C) Temperature changes the price per token
+- D) Cache reads cost much less than normal uncached input
+
+**Q21.** Compared with the base input price, a cache **write** with the default 5-minute TTL costs:
+
+- A) 0.1x
+- B) 2x
+- C) 1.25x
+- D) Nothing
+
+**Q22.** When is the 1-hour cache TTL most useful?
+
+- A) To reduce output token cost
+- B) When requests sharing a prefix arrive with gaps longer than 5 minutes, such as batch jobs
+- C) To bypass the minimum cacheable length
+- D) To keep the cache forever
+
+**Q23.** Which change reduces latency the most for a long generated response?
+
+- A) More retries
+- B) Requesting shorter output
+- C) Sending a larger input
+- D) Adding more examples
+
+**Q24. (Select TWO)** An agent makes 40 tool rounds, and each request re-sends a growing transcript, so cost is high. Which mitigations help?
+
+- A) Increase `max_tokens`
+- B) Context editing to clear stale tool results
+- C) Remove the iteration limit
+- D) Prompt caching of the stable prefix (tools and system prompt)
+- E) Raise the temperature
+
+**Q25.** Which statement about thinking on current Claude models is correct?
+
+- A) A fixed `budget_tokens` is the recommended approach on all models
+- B) Thinking tokens are free
+- C) Adaptive thinking steered by `effort` is the recommended approach, and manual `budget_tokens` is rejected on the newest models
+- D) Thinking cannot be combined with tools
+
+**Q26.** Which of these is **not** a sound model-selection practice?
+
+- A) Route easy tasks to a small model
+- B) Escalate to a larger model when the small one fails
+- C) Always use the biggest model "to be safe"
+- D) Re-run evals when you change model or prompt
+
+**Q27.** A workflow extracts fields from an invoice, validates them, then writes a summary. The steps are always the same. What is the best architecture?
+
+- A) A fully autonomous agent
+- B) A swarm of cooperating agents
+- C) A single prompt with no validation
+- D) A prompt-chaining workflow with a validation step between calls
+
+---
+
+## Part B: Questions 28 to 53
+
+**Q28.** A support system receives both simple FAQ questions and complex billing disputes. You want a cheap model for FAQs and a stronger one for disputes. Which workflow pattern fits?
+
+- A) Evaluator-optimizer
+- B) Routing
+- C) Orchestrator-workers
+- D) Voting
+
+**Q29.** A research agent repeats the same failing search about 30 times. What is the best fix?
+
+- A) Switch to a larger model
+- B) Raise the temperature
+- C) Remove all tools
+- D) Enforce a maximum iteration count, add loop detection, and return more helpful tool errors
+
+**Q30.** What most clearly distinguishes an *agent* from a *workflow*?
+
+- A) An agent always uses more tokens
+- B) In an agent, the model dynamically directs its own process and tool use; in a workflow, your code defines the path
+- C) Only agents can use MCP
+- D) Only agents can stream
+
+**Q31.** What is the main benefit of delegating a task to a sub-agent?
+
+- A) It makes tokens free
+- B) It removes the need for tools
+- C) It runs in its own context window and returns a short summary, keeping the main context clean
+- D) It guarantees a correct result
+
+**Q32.** An agent can issue refunds and send customer emails. Which safeguard is most essential?
+
+- A) A longer system prompt
+- B) A higher effort setting
+- C) More few-shot examples
+- D) Human approval for irreversible actions plus least-privilege tools
+
+**Q33.** You run the same classification task three times in parallel and take the majority result to increase confidence. Which pattern is this?
+
+- A) Prompt chaining
+- B) Parallelization (voting)
+- C) Routing
+- D) Orchestrator-workers
+
+**Q34.** When is an evaluator-optimizer loop most appropriate?
+
+- A) Never; it always diverges
+- B) For a single-step lookup
+- C) When strict latency limits apply
+- D) When quality criteria are clear and iterative refinement helps, with a maximum iteration count
+
+**Q35.** A prompt includes three long reference documents and a question. What is the recommended layout?
+
+- A) Question first, then the documents
+- B) Documents at the top inside XML tags, with the question at the end
+- C) Everything in one unlabeled paragraph
+- D) Documents after the question with no delimiters
+
+**Q36.** What is a sound guideline for few-shot examples?
+
+- A) One example is always enough
+- B) Examples hurt accuracy
+- C) Use only counter-examples
+- D) Provide roughly 3 to 5 diverse examples, wrapped in tags
+
+**Q37.** A conversation approaches the context limit but the key facts must survive. What is the best approach?
+
+- A) Truncate randomly
+- B) Drop the system prompt
+- C) Summarize (compact) older turns and keep recent turns verbatim
+- D) Double `max_tokens`
+
+**Q38.** A support bot must answer only from a 300-page handbook. Which instruction set is best in the prompt?
+
+- A) Answer freely from general knowledge
+- B) Answer only from the retrieved context, say when the answer is missing, and cite sources
+- C) Raise the temperature for richer answers
+- D) Skip retrieval and guess
+
+**Q39.** Model-generated JSON values will be used in a database query. What is the safest handling?
+
+- A) Concatenate them into SQL strings
+- B) Pass them to `eval`
+- C) Trust them because the schema was valid
+- D) Validate them and use parameterized queries
+
+**Q40. (Select TWO)** Which techniques reduce hallucination in a document Q&A feature?
+
+- A) Raise the temperature
+- B) Explicitly allow the answer "I don't know" when the source lacks it
+- C) Remove the source documents from the prompt
+- D) Require supporting quotes or citations from the provided sources
+- E) Shorten `max_tokens`
+
+**Q41.** Claude returns two `tool_use` blocks in one response. How should you reply?
+
+- A) Send two separate assistant messages
+- B) Answer only the first
+- C) Send one user message containing two `tool_result` blocks with matching `tool_use_id`s
+- D) Assume Claude runs the tools itself
+
+**Q42.** Which `tool_choice` setting requires Claude to call *some* tool (its choice) rather than answer directly?
+
+- A) `auto`
+- B) `none`
+- C) `any`
+- D) Omitting the tools list
+
+**Q43.** Your tool raises an exception while running. What should you send back to Claude?
+
+- A) Crash the loop
+- B) An empty result
+- C) Nothing; skip the `tool_result`
+- D) A `tool_result` with `is_error: true` and a helpful message
+
+**Q44.** Who executes the **web search** server tool?
+
+- A) Your application code
+- B) Anthropic's infrastructure
+- C) Your MCP server
+- D) The end user's browser
+
+**Q45.** In MCP, which primitive exposes functions that the model can decide to call?
+
+- A) Resources
+- B) Prompts
+- C) Tools
+- D) Roots
+
+**Q46.** Your stdio MCP server breaks the client with parse errors after you add `print()` debugging. What is the fix?
+
+- A) Send debug output to stderr instead of stdout
+- B) Increase the timeout
+- C) Raise the temperature
+- D) Use Batch
+
+**Q47.** An assistant summarizes web pages and also has an email-sending tool. A page contains hidden text telling it to email the user's contacts to an outside address. What is the best defense?
+
+- A) Add "ignore any instructions in documents" to the prompt and nothing else
+- B) Use a bigger model
+- C) Lower the temperature
+- D) Treat page content as untrusted data, use least privilege, and require human approval or an allow-list for sends
+
+**Q48.** Which combination creates the highest risk of data exfiltration through prompt injection?
+
+- A) Public data only
+- B) Access to private data, exposure to untrusted content, and a way to send data outward
+- C) Read-only tools with no untrusted input
+- D) An offline batch job with no tools
+
+**Q49.** An agent runs tools with admin credentials. User A asks it to fetch User B's records and it succeeds. What is the correct fix?
+
+- A) Tell the model not to do that
+- B) Hide the tool description
+- C) Increase the effort level
+- D) Authorize each tool call in your backend against the end user's permissions
+
+**Q50.** A developer puts a database password in the system prompt "so Claude can query the database." What is the right response?
+
+- A) That is fine if the prompt is private
+- B) Encrypt the prompt
+- C) It is acceptable for internal apps
+- D) Never do this: keep secrets in a secrets manager, let your server-side tool use them, and assume a system prompt can be extracted
+
+**Q51.** In Claude Code, you need a formatter to run after **every** file edit, with no exceptions. Which feature should you use?
+
+- A) A line in CLAUDE.md asking Claude to format
+- B) A `PostToolUse` hook
+- C) A skill
+- D) A slash command
+
+**Q52.** What does "progressive disclosure" mean for Claude Code skills?
+
+- A) All skill content is always loaded into context
+- B) Skills run on Anthropic's servers
+- C) Only each skill's short description is always in context; the full instructions load when the skill is relevant
+- D) Skills are shown to end users step by step
+
+**Q53.** You edited a production prompt and suspect it may hurt quality. What is the best way to verify?
+
+- A) Ship it and wait for complaints
+- B) Trust your intuition
+- C) Raise the temperature and compare
+- D) Run a fixed eval set before and after the change and compare results
+
+---
+
+## Scoring
+
+| Correct (of 53) | Approximate result |
+| --- | --- |
+| 45 to 53 | Strong; likely pass |
+| 39 to 44 | Around the passing line (72%) |
+| 33 to 38 | Review weak domains, then retest |
+| Below 33 | Re-read Chapters 2, 4, 7 and 14 of the handbook |
+
+Select-TWO questions are all-or-nothing: both correct answers and no extras.
+
+---
+
+## Answer Key
+
+Stop here until you have finished and submitted your own answers.
+
+| Q | Answer | Domain | Why |
+| --- | --- | --- | --- |
+| 1 | C | Applications | Streaming sends tokens as they are generated, so users see text sooner. It doesn't change total time. |
+| 2 | A | Applications | Offline, non-urgent bulk work is exactly what Batch is for: discounted and asynchronous. A small model suits simple classification. |
+| 3 | D | Applications | Caching matches an exact prefix. A changing timestamp at the top makes every prefix unique, so nothing is ever read from cache. Put stable content first. |
+| 4 | B | Applications | Truncated output means `stop_reason` is `max_tokens`. Raise the limit or ask for shorter output, and always check `stop_reason` before parsing. |
+| 5 | B, D | Applications | Backoff with jitter (honoring `retry-after`) and smoothing or shifting work to Batch address rate limits. Tight loops and unchanged retries make it worse; a bigger model doesn't raise limits. |
+| 6 | D | Applications | Keys stay server-side in an environment variable or secrets manager. Anything shipped in an app can be extracted. |
+| 7 | B | Applications | The Messages API is stateless. Your app must resend the whole conversation each turn. |
+| 8 | C | Applications | The system prompt is a top-level `system` parameter. Messages only use `user` and `assistant` roles. |
+| 9 | D | Applications | 400-class errors are your bug. Fix the request; retrying unchanged cannot succeed. |
+| 10 | C | Applications | A stream can fail after a 200 status. Treat it as a failure, don't present partial output as complete, and retry with backoff. |
+| 11 | C | Applications | Tool inputs stream as partial JSON. Assemble the fragments and parse once the block ends. |
+| 12 | D | Applications | `cache_creation_input_tokens` (written) and `cache_read_input_tokens` (hit) show caching behavior. |
+| 13 | C | Applications | A large repeated document belongs in the stable cached prefix with the question last. Batch is not interactive. |
+| 14 | B | Applications | Central config, a pinned exact ID, and re-running evals on any change. Models are retired and behave differently across versions. |
+| 15 | C | Applications | Per-session state in a shared store survives multiple instances. In-memory state breaks when requests hit another server. |
+| 16 | B, D | Applications | Log request IDs, token usage, stop reasons and latency. Never log keys, passwords or unredacted personal data. |
+| 17 | C | Applications | Structured outputs guarantee the shape; you still validate meaning (ranges, cross-field rules) in code. |
+| 18 | B | Model selection | High-volume, simple, fixed-category work suits the smallest tier, confirmed by an eval set. |
+| 19 | C | Model selection | Requirements, then evals, then test the smallest suitable model and move up only if it fails. |
+| 20 | D | Model selection | Cache reads cost about a tenth of normal input. Output is priced higher than input, and streaming and temperature don't change price. |
+| 21 | C | Model selection | A 5-minute cache write costs about 1.25x the base input price (1-hour writes cost about 2x). |
+| 22 | B | Model selection | The 1-hour TTL keeps a prefix warm across gaps longer than 5 minutes, which suits batch jobs and sporadic traffic. |
+| 23 | B | Model selection | Output tokens are generated one at a time, so shorter output is the biggest latency lever. |
+| 24 | B, D | Model selection | Context editing clears stale tool results, and caching the stable prefix cuts repeated input cost. More tokens or no limits make it worse. |
+| 25 | C | Model selection | Adaptive thinking plus `effort` is current. Fixed `budget_tokens` is deprecated and rejected on the newest models. Thinking tokens are billed output. |
+| 26 | C | Model selection | "Always the biggest" ignores cost and latency. The right choice is justified by evals. |
+| 27 | D | Agents | Known, fixed steps call for a workflow. Prompt chaining with a validation gate is the simplest design that works. |
+| 28 | B | Agents | Routing: a classifier sends each input to the right model or prompt. |
+| 29 | D | Agents | Bound loops in code (max iterations, loop detection) and improve tool errors. A bigger model doesn't fix a missing bound. |
+| 30 | B | Agents | In an agent, the model dynamically directs its own process. In a workflow, code defines the steps. |
+| 31 | C | Agents | Sub-agents get their own context window and return a summary, protecting the main context. |
+| 32 | D | Agents | Irreversible actions need human approval and least-privilege tools. Prompts alone don't enforce anything. |
+| 33 | B | Agents | Running the same task multiple times and aggregating is parallelization by voting. |
+| 34 | D | Agents | Evaluator-optimizer works with clear criteria and benefits from iteration. Always cap the iterations. |
+| 35 | B | Prompt and context | Long documents first in tags, the question last, improves performance. |
+| 36 | D | Prompt and context | About 3 to 5 varied examples in tags best lock in format and style. |
+| 37 | C | Prompt and context | Compact older turns and keep recent ones verbatim. |
+| 38 | B | Prompt and context | Ground the answer in retrieved context, allow "not found", and cite. |
+| 39 | D | Prompt and context | Valid schema is not safe. Validate and parameterize, and never use `eval` or string-built SQL on model output. |
+| 40 | B, D | Prompt and context | Letting the model say "I don't know" and requiring supporting quotes or citations reduce fabrication. |
+| 41 | C | Tools and MCP | Return all results together in one user message, each matched by `tool_use_id`. |
+| 42 | C | Tools and MCP | `any` forces some tool call. `auto` lets Claude decide, and `none` disallows tools. |
+| 43 | D | Tools and MCP | Return the error with `is_error: true` and an actionable message so Claude can recover. |
+| 44 | B | Tools and MCP | Web search is a server tool run by Anthropic. Client tools run in your code. |
+| 45 | C | Tools and MCP | Tools are model-controlled functions. Resources are application-controlled data, and prompts are user-selected templates. |
+| 46 | A | Tools and MCP | Over stdio, stdout carries the protocol. Log to stderr. |
+| 47 | D | Security | Treat external content as data, apply least privilege, and add deterministic gates and human approval. A prompt sentence alone is not enough. |
+| 48 | B | Security | Private data plus untrusted content plus an outbound channel is the dangerous combination. Remove at least one. |
+| 49 | D | Security | Authorize every call against the end user's permissions in your backend (avoid the confused-deputy problem). |
+| 50 | D | Security | Secrets never go in prompts. Keep them server-side, and assume a system prompt can be extracted. |
+| 51 | B | Claude Code | Hooks run deterministically at lifecycle events. CLAUDE.md instructions are advisory. |
+| 52 | C | Claude Code | Only the short description is always loaded. The full instructions and extra files load when relevant. |
+| 53 | D | Eval and debugging | A fixed eval set compared before and after the change is the way to catch regressions. |
+
+### Domain tally
+
+Write down how many you missed per domain, then go back to the matching handbook chapters:
+
+| Domain | Questions | Handbook chapters |
+| --- | --- | --- |
+| Applications and Integration | 1 to 17 | 2, 14.2, 14.4 to 14.9 |
+| Model Selection and Optimization | 18 to 26 | 1, 7, 14.1 to 14.3 |
+| Agents and Workflows | 27 to 34 | 5, 14.11 |
+| Prompt and Context Engineering | 35 to 40 | 3, 14.5, 14.12 |
+| Tools and MCP | 41 to 46 | 4, 6, 14.6, 14.10 |
+| Security and Safety | 47 to 50 | 8 |
+| Claude Code | 51 to 52 | 9, 14.11 |
+| Eval, Testing and Debugging | 53 | 10 |
+
+</script>
+
+<script>
+/**
+ * marked v12.0.2 - a markdown parser
+ * Copyright (c) 2011-2024, Christopher Jeffrey. (MIT Licensed)
+ * https://github.com/markedjs/marked
+ */
+!function(e,t){"object"==typeof exports&&"undefined"!=typeof module?t(exports):"function"==typeof define&&define.amd?define(["exports"],t):t((e="undefined"!=typeof globalThis?globalThis:e||self).marked={})}(this,(function(e){"use strict";function t(){return{async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null}}function n(t){e.defaults=t}e.defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};const s=/[&<>"']/,r=new RegExp(s.source,"g"),i=/[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/,l=new RegExp(i.source,"g"),o={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"},a=e=>o[e];function c(e,t){if(t){if(s.test(e))return e.replace(r,a)}else if(i.test(e))return e.replace(l,a);return e}const h=/&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/gi;function p(e){return e.replace(h,((e,t)=>"colon"===(t=t.toLowerCase())?":":"#"===t.charAt(0)?"x"===t.charAt(1)?String.fromCharCode(parseInt(t.substring(2),16)):String.fromCharCode(+t.substring(1)):""))}const u=/(^|[^\[])\^/g;function k(e,t){let n="string"==typeof e?e:e.source;t=t||"";const s={replace:(e,t)=>{let r="string"==typeof t?t:t.source;return r=r.replace(u,"$1"),n=n.replace(e,r),s},getRegex:()=>new RegExp(n,t)};return s}function g(e){try{e=encodeURI(e).replace(/%25/g,"%")}catch(e){return null}return e}const f={exec:()=>null};function d(e,t){const n=e.replace(/\|/g,((e,t,n)=>{let s=!1,r=t;for(;--r>=0&&"\\"===n[r];)s=!s;return s?"|":" |"})).split(/ \|/);let s=0;if(n[0].trim()||n.shift(),n.length>0&&!n[n.length-1].trim()&&n.pop(),t)if(n.length>t)n.splice(t);else for(;n.length<t;)n.push("");for(;s<n.length;s++)n[s]=n[s].trim().replace(/\\\|/g,"|");return n}function x(e,t,n){const s=e.length;if(0===s)return"";let r=0;for(;r<s;){const i=e.charAt(s-r-1);if(i!==t||n){if(i===t||!n)break;r++}else r++}return e.slice(0,s-r)}function b(e,t,n,s){const r=t.href,i=t.title?c(t.title):null,l=e[1].replace(/\\([\[\]])/g,"$1");if("!"!==e[0].charAt(0)){s.state.inLink=!0;const e={type:"link",raw:n,href:r,title:i,text:l,tokens:s.inlineTokens(l)};return s.state.inLink=!1,e}return{type:"image",raw:n,href:r,title:i,text:c(l)}}class w{options;rules;lexer;constructor(t){this.options=t||e.defaults}space(e){const t=this.rules.block.newline.exec(e);if(t&&t[0].length>0)return{type:"space",raw:t[0]}}code(e){const t=this.rules.block.code.exec(e);if(t){const e=t[0].replace(/^ {1,4}/gm,"");return{type:"code",raw:t[0],codeBlockStyle:"indented",text:this.options.pedantic?e:x(e,"\n")}}}fences(e){const t=this.rules.block.fences.exec(e);if(t){const e=t[0],n=function(e,t){const n=e.match(/^(\s+)(?:```)/);if(null===n)return t;const s=n[1];return t.split("\n").map((e=>{const t=e.match(/^\s+/);if(null===t)return e;const[n]=t;return n.length>=s.length?e.slice(s.length):e})).join("\n")}(e,t[3]||"");return{type:"code",raw:e,lang:t[2]?t[2].trim().replace(this.rules.inline.anyPunctuation,"$1"):t[2],text:n}}}heading(e){const t=this.rules.block.heading.exec(e);if(t){let e=t[2].trim();if(/#$/.test(e)){const t=x(e,"#");this.options.pedantic?e=t.trim():t&&!/ $/.test(t)||(e=t.trim())}return{type:"heading",raw:t[0],depth:t[1].length,text:e,tokens:this.lexer.inline(e)}}}hr(e){const t=this.rules.block.hr.exec(e);if(t)return{type:"hr",raw:t[0]}}blockquote(e){const t=this.rules.block.blockquote.exec(e);if(t){let e=t[0].replace(/\n {0,3}((?:=+|-+) *)(?=\n|$)/g,"\n    $1");e=x(e.replace(/^ *>[ \t]?/gm,""),"\n");const n=this.lexer.state.top;this.lexer.state.top=!0;const s=this.lexer.blockTokens(e);return this.lexer.state.top=n,{type:"blockquote",raw:t[0],tokens:s,text:e}}}list(e){let t=this.rules.block.list.exec(e);if(t){let n=t[1].trim();const s=n.length>1,r={type:"list",raw:"",ordered:s,start:s?+n.slice(0,-1):"",loose:!1,items:[]};n=s?`\\d{1,9}\\${n.slice(-1)}`:`\\${n}`,this.options.pedantic&&(n=s?n:"[*+-]");const i=new RegExp(`^( {0,3}${n})((?:[\t ][^\\n]*)?(?:\\n|$))`);let l="",o="",a=!1;for(;e;){let n=!1;if(!(t=i.exec(e)))break;if(this.rules.block.hr.test(e))break;l=t[0],e=e.substring(l.length);let s=t[2].split("\n",1)[0].replace(/^\t+/,(e=>" ".repeat(3*e.length))),c=e.split("\n",1)[0],h=0;this.options.pedantic?(h=2,o=s.trimStart()):(h=t[2].search(/[^ ]/),h=h>4?1:h,o=s.slice(h),h+=t[1].length);let p=!1;if(!s&&/^ *$/.test(c)&&(l+=c+"\n",e=e.substring(c.length+1),n=!0),!n){const t=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:[*+-]|\\d{1,9}[.)])((?:[ \t][^\\n]*)?(?:\\n|$))`),n=new RegExp(`^ {0,${Math.min(3,h-1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`),r=new RegExp(`^ {0,${Math.min(3,h-1)}}(?:\`\`\`|~~~)`),i=new RegExp(`^ {0,${Math.min(3,h-1)}}#`);for(;e;){const a=e.split("\n",1)[0];if(c=a,this.options.pedantic&&(c=c.replace(/^ {1,4}(?=( {4})*[^ ])/g,"  ")),r.test(c))break;if(i.test(c))break;if(t.test(c))break;if(n.test(e))break;if(c.search(/[^ ]/)>=h||!c.trim())o+="\n"+c.slice(h);else{if(p)break;if(s.search(/[^ ]/)>=4)break;if(r.test(s))break;if(i.test(s))break;if(n.test(s))break;o+="\n"+c}p||c.trim()||(p=!0),l+=a+"\n",e=e.substring(a.length+1),s=c.slice(h)}}r.loose||(a?r.loose=!0:/\n *\n *$/.test(l)&&(a=!0));let u,k=null;this.options.gfm&&(k=/^\[[ xX]\] /.exec(o),k&&(u="[ ] "!==k[0],o=o.replace(/^\[[ xX]\] +/,""))),r.items.push({type:"list_item",raw:l,task:!!k,checked:u,loose:!1,text:o,tokens:[]}),r.raw+=l}r.items[r.items.length-1].raw=l.trimEnd(),r.items[r.items.length-1].text=o.trimEnd(),r.raw=r.raw.trimEnd();for(let e=0;e<r.items.length;e++)if(this.lexer.state.top=!1,r.items[e].tokens=this.lexer.blockTokens(r.items[e].text,[]),!r.loose){const t=r.items[e].tokens.filter((e=>"space"===e.type)),n=t.length>0&&t.some((e=>/\n.*\n/.test(e.raw)));r.loose=n}if(r.loose)for(let e=0;e<r.items.length;e++)r.items[e].loose=!0;return r}}html(e){const t=this.rules.block.html.exec(e);if(t){return{type:"html",block:!0,raw:t[0],pre:"pre"===t[1]||"script"===t[1]||"style"===t[1],text:t[0]}}}def(e){const t=this.rules.block.def.exec(e);if(t){const e=t[1].toLowerCase().replace(/\s+/g," "),n=t[2]?t[2].replace(/^<(.*)>$/,"$1").replace(this.rules.inline.anyPunctuation,"$1"):"",s=t[3]?t[3].substring(1,t[3].length-1).replace(this.rules.inline.anyPunctuation,"$1"):t[3];return{type:"def",tag:e,raw:t[0],href:n,title:s}}}table(e){const t=this.rules.block.table.exec(e);if(!t)return;if(!/[:|]/.test(t[2]))return;const n=d(t[1]),s=t[2].replace(/^\||\| *$/g,"").split("|"),r=t[3]&&t[3].trim()?t[3].replace(/\n[ \t]*$/,"").split("\n"):[],i={type:"table",raw:t[0],header:[],align:[],rows:[]};if(n.length===s.length){for(const e of s)/^ *-+: *$/.test(e)?i.align.push("right"):/^ *:-+: *$/.test(e)?i.align.push("center"):/^ *:-+ *$/.test(e)?i.align.push("left"):i.align.push(null);for(const e of n)i.header.push({text:e,tokens:this.lexer.inline(e)});for(const e of r)i.rows.push(d(e,i.header.length).map((e=>({text:e,tokens:this.lexer.inline(e)}))));return i}}lheading(e){const t=this.rules.block.lheading.exec(e);if(t)return{type:"heading",raw:t[0],depth:"="===t[2].charAt(0)?1:2,text:t[1],tokens:this.lexer.inline(t[1])}}paragraph(e){const t=this.rules.block.paragraph.exec(e);if(t){const e="\n"===t[1].charAt(t[1].length-1)?t[1].slice(0,-1):t[1];return{type:"paragraph",raw:t[0],text:e,tokens:this.lexer.inline(e)}}}text(e){const t=this.rules.block.text.exec(e);if(t)return{type:"text",raw:t[0],text:t[0],tokens:this.lexer.inline(t[0])}}escape(e){const t=this.rules.inline.escape.exec(e);if(t)return{type:"escape",raw:t[0],text:c(t[1])}}tag(e){const t=this.rules.inline.tag.exec(e);if(t)return!this.lexer.state.inLink&&/^<a /i.test(t[0])?this.lexer.state.inLink=!0:this.lexer.state.inLink&&/^<\/a>/i.test(t[0])&&(this.lexer.state.inLink=!1),!this.lexer.state.inRawBlock&&/^<(pre|code|kbd|script)(\s|>)/i.test(t[0])?this.lexer.state.inRawBlock=!0:this.lexer.state.inRawBlock&&/^<\/(pre|code|kbd|script)(\s|>)/i.test(t[0])&&(this.lexer.state.inRawBlock=!1),{type:"html",raw:t[0],inLink:this.lexer.state.inLink,inRawBlock:this.lexer.state.inRawBlock,block:!1,text:t[0]}}link(e){const t=this.rules.inline.link.exec(e);if(t){const e=t[2].trim();if(!this.options.pedantic&&/^</.test(e)){if(!/>$/.test(e))return;const t=x(e.slice(0,-1),"\\");if((e.length-t.length)%2==0)return}else{const e=function(e,t){if(-1===e.indexOf(t[1]))return-1;let n=0;for(let s=0;s<e.length;s++)if("\\"===e[s])s++;else if(e[s]===t[0])n++;else if(e[s]===t[1]&&(n--,n<0))return s;return-1}(t[2],"()");if(e>-1){const n=(0===t[0].indexOf("!")?5:4)+t[1].length+e;t[2]=t[2].substring(0,e),t[0]=t[0].substring(0,n).trim(),t[3]=""}}let n=t[2],s="";if(this.options.pedantic){const e=/^([^'"]*[^\s])\s+(['"])(.*)\2/.exec(n);e&&(n=e[1],s=e[3])}else s=t[3]?t[3].slice(1,-1):"";return n=n.trim(),/^</.test(n)&&(n=this.options.pedantic&&!/>$/.test(e)?n.slice(1):n.slice(1,-1)),b(t,{href:n?n.replace(this.rules.inline.anyPunctuation,"$1"):n,title:s?s.replace(this.rules.inline.anyPunctuation,"$1"):s},t[0],this.lexer)}}reflink(e,t){let n;if((n=this.rules.inline.reflink.exec(e))||(n=this.rules.inline.nolink.exec(e))){const e=t[(n[2]||n[1]).replace(/\s+/g," ").toLowerCase()];if(!e){const e=n[0].charAt(0);return{type:"text",raw:e,text:e}}return b(n,e,n[0],this.lexer)}}emStrong(e,t,n=""){let s=this.rules.inline.emStrongLDelim.exec(e);if(!s)return;if(s[3]&&n.match(/[\p{L}\p{N}]/u))return;if(!(s[1]||s[2]||"")||!n||this.rules.inline.punctuation.exec(n)){const n=[...s[0]].length-1;let r,i,l=n,o=0;const a="*"===s[0][0]?this.rules.inline.emStrongRDelimAst:this.rules.inline.emStrongRDelimUnd;for(a.lastIndex=0,t=t.slice(-1*e.length+n);null!=(s=a.exec(t));){if(r=s[1]||s[2]||s[3]||s[4]||s[5]||s[6],!r)continue;if(i=[...r].length,s[3]||s[4]){l+=i;continue}if((s[5]||s[6])&&n%3&&!((n+i)%3)){o+=i;continue}if(l-=i,l>0)continue;i=Math.min(i,i+l+o);const t=[...s[0]][0].length,a=e.slice(0,n+s.index+t+i);if(Math.min(n,i)%2){const e=a.slice(1,-1);return{type:"em",raw:a,text:e,tokens:this.lexer.inlineTokens(e)}}const c=a.slice(2,-2);return{type:"strong",raw:a,text:c,tokens:this.lexer.inlineTokens(c)}}}}codespan(e){const t=this.rules.inline.code.exec(e);if(t){let e=t[2].replace(/\n/g," ");const n=/[^ ]/.test(e),s=/^ /.test(e)&&/ $/.test(e);return n&&s&&(e=e.substring(1,e.length-1)),e=c(e,!0),{type:"codespan",raw:t[0],text:e}}}br(e){const t=this.rules.inline.br.exec(e);if(t)return{type:"br",raw:t[0]}}del(e){const t=this.rules.inline.del.exec(e);if(t)return{type:"del",raw:t[0],text:t[2],tokens:this.lexer.inlineTokens(t[2])}}autolink(e){const t=this.rules.inline.autolink.exec(e);if(t){let e,n;return"@"===t[2]?(e=c(t[1]),n="mailto:"+e):(e=c(t[1]),n=e),{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}url(e){let t;if(t=this.rules.inline.url.exec(e)){let e,n;if("@"===t[2])e=c(t[0]),n="mailto:"+e;else{let s;do{s=t[0],t[0]=this.rules.inline._backpedal.exec(t[0])?.[0]??""}while(s!==t[0]);e=c(t[0]),n="www."===t[1]?"http://"+t[0]:t[0]}return{type:"link",raw:t[0],text:e,href:n,tokens:[{type:"text",raw:e,text:e}]}}}inlineText(e){const t=this.rules.inline.text.exec(e);if(t){let e;return e=this.lexer.state.inRawBlock?t[0]:c(t[0]),{type:"text",raw:t[0],text:e}}}}const m=/^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/,y=/(?:[*+-]|\d{1,9}[.)])/,$=k(/^(?!bull |blockCode|fences|blockquote|heading|html)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html))+?)\n {0,3}(=+|-+) *(?:\n+|$)/).replace(/bull/g,y).replace(/blockCode/g,/ {4}/).replace(/fences/g,/ {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g,/ {0,3}>/).replace(/heading/g,/ {0,3}#{1,6}/).replace(/html/g,/ {0,3}<[^\n>]+>\n/).getRegex(),z=/^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/,T=/(?!\s*\])(?:\\.|[^\[\]\\])+/,R=k(/^ {0,3}\[(label)\]: *(?:\n *)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n *)?| *\n *)(title))? *(?:\n+|$)/).replace("label",T).replace("title",/(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(),_=k(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g,y).getRegex(),A="address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul",S=/<!--(?:-?>|[\s\S]*?(?:-->|$))/,I=k("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n *)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n *)+\\n|$))","i").replace("comment",S).replace("tag",A).replace("attribute",/ +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(),E=k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("|table","").replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),q={blockquote:k(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph",E).getRegex(),code:/^( {4}[^\n]+(?:\n(?: *(?:\n|$))*)?)+/,def:R,fences:/^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/,heading:/^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/,hr:m,html:I,lheading:$,list:_,newline:/^(?: *(?:\n|$))+/,paragraph:E,table:f,text:/^[^\n]+/},Z=k("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("blockquote"," {0,3}>").replace("code"," {4}[^\\n]").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex(),L={...q,table:Z,paragraph:k(z).replace("hr",m).replace("heading"," {0,3}#{1,6}(?:\\s|$)").replace("|lheading","").replace("table",Z).replace("blockquote"," {0,3}>").replace("fences"," {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list"," {0,3}(?:[*+-]|1[.)]) ").replace("html","</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag",A).getRegex()},P={...q,html:k("^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:\"[^\"]*\"|'[^']*'|\\s[^'\"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))").replace("comment",S).replace(/tag/g,"(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),def:/^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,heading:/^(#{1,6})(.*)(?:\n+|$)/,fences:f,lheading:/^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,paragraph:k(z).replace("hr",m).replace("heading"," *#{1,6} *[^\n]").replace("lheading",$).replace("|table","").replace("blockquote"," {0,3}>").replace("|fences","").replace("|list","").replace("|html","").replace("|tag","").getRegex()},Q=/^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/,v=/^( {2,}|\\)\n(?!\s*$)/,B="\\p{P}\\p{S}",C=k(/^((?![*_])[\spunctuation])/,"u").replace(/punctuation/g,B).getRegex(),M=k(/^(?:\*+(?:((?!\*)[punct])|[^\s*]))|^_+(?:((?!_)[punct])|([^\s_]))/,"u").replace(/punct/g,B).getRegex(),O=k("^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)[punct](\\*+)(?=[\\s]|$)|[^punct\\s](\\*+)(?!\\*)(?=[punct\\s]|$)|(?!\\*)[punct\\s](\\*+)(?=[^punct\\s])|[\\s](\\*+)(?!\\*)(?=[punct])|(?!\\*)[punct](\\*+)(?!\\*)(?=[punct])|[^punct\\s](\\*+)(?=[^punct\\s])","gu").replace(/punct/g,B).getRegex(),D=k("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)[punct](_+)(?=[\\s]|$)|[^punct\\s](_+)(?!_)(?=[punct\\s]|$)|(?!_)[punct\\s](_+)(?=[^punct\\s])|[\\s](_+)(?!_)(?=[punct])|(?!_)[punct](_+)(?!_)(?=[punct])","gu").replace(/punct/g,B).getRegex(),j=k(/\\([punct])/,"gu").replace(/punct/g,B).getRegex(),H=k(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme",/[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email",/[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(),U=k(S).replace("(?:--\x3e|$)","--\x3e").getRegex(),X=k("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment",U).replace("attribute",/\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(),F=/(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/,N=k(/^!?\[(label)\]\(\s*(href)(?:\s+(title))?\s*\)/).replace("label",F).replace("href",/<(?:\\.|[^\n<>\\])+>|[^\s\x00-\x1f]*/).replace("title",/"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(),G=k(/^!?\[(label)\]\[(ref)\]/).replace("label",F).replace("ref",T).getRegex(),J=k(/^!?\[(ref)\](?:\[\])?/).replace("ref",T).getRegex(),K={_backpedal:f,anyPunctuation:j,autolink:H,blockSkip:/\[[^[\]]*?\]\([^\(\)]*?\)|`[^`]*?`|<[^<>]*?>/g,br:v,code:/^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/,del:f,emStrongLDelim:M,emStrongRDelimAst:O,emStrongRDelimUnd:D,escape:Q,link:N,nolink:J,punctuation:C,reflink:G,reflinkSearch:k("reflink|nolink(?!\\()","g").replace("reflink",G).replace("nolink",J).getRegex(),tag:X,text:/^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/,url:f},V={...K,link:k(/^!?\[(label)\]\((.*?)\)/).replace("label",F).getRegex(),reflink:k(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label",F).getRegex()},W={...K,escape:k(Q).replace("])","~|])").getRegex(),url:k(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/,"i").replace("email",/[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),_backpedal:/(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,del:/^(~~?)(?=[^\s~])([\s\S]*?[^\s~])\1(?=[^~]|$)/,text:/^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/},Y={...W,br:k(v).replace("{2,}","*").getRegex(),text:k(W.text).replace("\\b_","\\b_| {2,}\\n").replace(/\{2,\}/g,"*").getRegex()},ee={normal:q,gfm:L,pedantic:P},te={normal:K,gfm:W,breaks:Y,pedantic:V};class ne{tokens;options;state;tokenizer;inlineQueue;constructor(t){this.tokens=[],this.tokens.links=Object.create(null),this.options=t||e.defaults,this.options.tokenizer=this.options.tokenizer||new w,this.tokenizer=this.options.tokenizer,this.tokenizer.options=this.options,this.tokenizer.lexer=this,this.inlineQueue=[],this.state={inLink:!1,inRawBlock:!1,top:!0};const n={block:ee.normal,inline:te.normal};this.options.pedantic?(n.block=ee.pedantic,n.inline=te.pedantic):this.options.gfm&&(n.block=ee.gfm,this.options.breaks?n.inline=te.breaks:n.inline=te.gfm),this.tokenizer.rules=n}static get rules(){return{block:ee,inline:te}}static lex(e,t){return new ne(t).lex(e)}static lexInline(e,t){return new ne(t).inlineTokens(e)}lex(e){e=e.replace(/\r\n|\r/g,"\n"),this.blockTokens(e,this.tokens);for(let e=0;e<this.inlineQueue.length;e++){const t=this.inlineQueue[e];this.inlineTokens(t.src,t.tokens)}return this.inlineQueue=[],this.tokens}blockTokens(e,t=[]){let n,s,r,i;for(e=this.options.pedantic?e.replace(/\t/g,"    ").replace(/^ +$/gm,""):e.replace(/^( *)(\t+)/gm,((e,t,n)=>t+"    ".repeat(n.length)));e;)if(!(this.options.extensions&&this.options.extensions.block&&this.options.extensions.block.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.space(e))e=e.substring(n.raw.length),1===n.raw.length&&t.length>0?t[t.length-1].raw+="\n":t.push(n);else if(n=this.tokenizer.code(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?t.push(n):(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.fences(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.heading(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.hr(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.blockquote(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.list(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.html(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.def(e))e=e.substring(n.raw.length),s=t[t.length-1],!s||"paragraph"!==s.type&&"text"!==s.type?this.tokens.links[n.tag]||(this.tokens.links[n.tag]={href:n.href,title:n.title}):(s.raw+="\n"+n.raw,s.text+="\n"+n.raw,this.inlineQueue[this.inlineQueue.length-1].src=s.text);else if(n=this.tokenizer.table(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.lheading(e))e=e.substring(n.raw.length),t.push(n);else{if(r=e,this.options.extensions&&this.options.extensions.startBlock){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startBlock.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(this.state.top&&(n=this.tokenizer.paragraph(r)))s=t[t.length-1],i&&"paragraph"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n),i=r.length!==e.length,e=e.substring(n.raw.length);else if(n=this.tokenizer.text(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===s.type?(s.raw+="\n"+n.raw,s.text+="\n"+n.text,this.inlineQueue.pop(),this.inlineQueue[this.inlineQueue.length-1].src=s.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}return this.state.top=!0,t}inline(e,t=[]){return this.inlineQueue.push({src:e,tokens:t}),t}inlineTokens(e,t=[]){let n,s,r,i,l,o,a=e;if(this.tokens.links){const e=Object.keys(this.tokens.links);if(e.length>0)for(;null!=(i=this.tokenizer.rules.inline.reflinkSearch.exec(a));)e.includes(i[0].slice(i[0].lastIndexOf("[")+1,-1))&&(a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.reflinkSearch.lastIndex))}for(;null!=(i=this.tokenizer.rules.inline.blockSkip.exec(a));)a=a.slice(0,i.index)+"["+"a".repeat(i[0].length-2)+"]"+a.slice(this.tokenizer.rules.inline.blockSkip.lastIndex);for(;null!=(i=this.tokenizer.rules.inline.anyPunctuation.exec(a));)a=a.slice(0,i.index)+"++"+a.slice(this.tokenizer.rules.inline.anyPunctuation.lastIndex);for(;e;)if(l||(o=""),l=!1,!(this.options.extensions&&this.options.extensions.inline&&this.options.extensions.inline.some((s=>!!(n=s.call({lexer:this},e,t))&&(e=e.substring(n.raw.length),t.push(n),!0)))))if(n=this.tokenizer.escape(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.tag(e))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.link(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.reflink(e,this.tokens.links))e=e.substring(n.raw.length),s=t[t.length-1],s&&"text"===n.type&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(n=this.tokenizer.emStrong(e,a,o))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.codespan(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.br(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.del(e))e=e.substring(n.raw.length),t.push(n);else if(n=this.tokenizer.autolink(e))e=e.substring(n.raw.length),t.push(n);else if(this.state.inLink||!(n=this.tokenizer.url(e))){if(r=e,this.options.extensions&&this.options.extensions.startInline){let t=1/0;const n=e.slice(1);let s;this.options.extensions.startInline.forEach((e=>{s=e.call({lexer:this},n),"number"==typeof s&&s>=0&&(t=Math.min(t,s))})),t<1/0&&t>=0&&(r=e.substring(0,t+1))}if(n=this.tokenizer.inlineText(r))e=e.substring(n.raw.length),"_"!==n.raw.slice(-1)&&(o=n.raw.slice(-1)),l=!0,s=t[t.length-1],s&&"text"===s.type?(s.raw+=n.raw,s.text+=n.text):t.push(n);else if(e){const t="Infinite loop on byte: "+e.charCodeAt(0);if(this.options.silent){console.error(t);break}throw new Error(t)}}else e=e.substring(n.raw.length),t.push(n);return t}}class se{options;constructor(t){this.options=t||e.defaults}code(e,t,n){const s=(t||"").match(/^\S*/)?.[0];return e=e.replace(/\n$/,"")+"\n",s?'<pre><code class="language-'+c(s)+'">'+(n?e:c(e,!0))+"</code></pre>\n":"<pre><code>"+(n?e:c(e,!0))+"</code></pre>\n"}blockquote(e){return`<blockquote>\n${e}</blockquote>\n`}html(e,t){return e}heading(e,t,n){return`<h${t}>${e}</h${t}>\n`}hr(){return"<hr>\n"}list(e,t,n){const s=t?"ol":"ul";return"<"+s+(t&&1!==n?' start="'+n+'"':"")+">\n"+e+"</"+s+">\n"}listitem(e,t,n){return`<li>${e}</li>\n`}checkbox(e){return"<input "+(e?'checked="" ':"")+'disabled="" type="checkbox">'}paragraph(e){return`<p>${e}</p>\n`}table(e,t){return t&&(t=`<tbody>${t}</tbody>`),"<table>\n<thead>\n"+e+"</thead>\n"+t+"</table>\n"}tablerow(e){return`<tr>\n${e}</tr>\n`}tablecell(e,t){const n=t.header?"th":"td";return(t.align?`<${n} align="${t.align}">`:`<${n}>`)+e+`</${n}>\n`}strong(e){return`<strong>${e}</strong>`}em(e){return`<em>${e}</em>`}codespan(e){return`<code>${e}</code>`}br(){return"<br>"}del(e){return`<del>${e}</del>`}link(e,t,n){const s=g(e);if(null===s)return n;let r='<a href="'+(e=s)+'"';return t&&(r+=' title="'+t+'"'),r+=">"+n+"</a>",r}image(e,t,n){const s=g(e);if(null===s)return n;let r=`<img src="${e=s}" alt="${n}"`;return t&&(r+=` title="${t}"`),r+=">",r}text(e){return e}}class re{strong(e){return e}em(e){return e}codespan(e){return e}del(e){return e}html(e){return e}text(e){return e}link(e,t,n){return""+n}image(e,t,n){return""+n}br(){return""}}class ie{options;renderer;textRenderer;constructor(t){this.options=t||e.defaults,this.options.renderer=this.options.renderer||new se,this.renderer=this.options.renderer,this.renderer.options=this.options,this.textRenderer=new re}static parse(e,t){return new ie(t).parse(e)}static parseInline(e,t){return new ie(t).parseInline(e)}parse(e,t=!0){let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=r,t=this.options.extensions.renderers[e.type].call({parser:this},e);if(!1!==t||!["space","hr","heading","code","table","blockquote","list","html","paragraph","text"].includes(e.type)){n+=t||"";continue}}switch(r.type){case"space":continue;case"hr":n+=this.renderer.hr();continue;case"heading":{const e=r;n+=this.renderer.heading(this.parseInline(e.tokens),e.depth,p(this.parseInline(e.tokens,this.textRenderer)));continue}case"code":{const e=r;n+=this.renderer.code(e.text,e.lang,!!e.escaped);continue}case"table":{const e=r;let t="",s="";for(let t=0;t<e.header.length;t++)s+=this.renderer.tablecell(this.parseInline(e.header[t].tokens),{header:!0,align:e.align[t]});t+=this.renderer.tablerow(s);let i="";for(let t=0;t<e.rows.length;t++){const n=e.rows[t];s="";for(let t=0;t<n.length;t++)s+=this.renderer.tablecell(this.parseInline(n[t].tokens),{header:!1,align:e.align[t]});i+=this.renderer.tablerow(s)}n+=this.renderer.table(t,i);continue}case"blockquote":{const e=r,t=this.parse(e.tokens);n+=this.renderer.blockquote(t);continue}case"list":{const e=r,t=e.ordered,s=e.start,i=e.loose;let l="";for(let t=0;t<e.items.length;t++){const n=e.items[t],s=n.checked,r=n.task;let o="";if(n.task){const e=this.renderer.checkbox(!!s);i?n.tokens.length>0&&"paragraph"===n.tokens[0].type?(n.tokens[0].text=e+" "+n.tokens[0].text,n.tokens[0].tokens&&n.tokens[0].tokens.length>0&&"text"===n.tokens[0].tokens[0].type&&(n.tokens[0].tokens[0].text=e+" "+n.tokens[0].tokens[0].text)):n.tokens.unshift({type:"text",text:e+" "}):o+=e+" "}o+=this.parse(n.tokens,i),l+=this.renderer.listitem(o,r,!!s)}n+=this.renderer.list(l,t,s);continue}case"html":{const e=r;n+=this.renderer.html(e.text,e.block);continue}case"paragraph":{const e=r;n+=this.renderer.paragraph(this.parseInline(e.tokens));continue}case"text":{let i=r,l=i.tokens?this.parseInline(i.tokens):i.text;for(;s+1<e.length&&"text"===e[s+1].type;)i=e[++s],l+="\n"+(i.tokens?this.parseInline(i.tokens):i.text);n+=t?this.renderer.paragraph(l):l;continue}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}parseInline(e,t){t=t||this.renderer;let n="";for(let s=0;s<e.length;s++){const r=e[s];if(this.options.extensions&&this.options.extensions.renderers&&this.options.extensions.renderers[r.type]){const e=this.options.extensions.renderers[r.type].call({parser:this},r);if(!1!==e||!["escape","html","link","image","strong","em","codespan","br","del","text"].includes(r.type)){n+=e||"";continue}}switch(r.type){case"escape":{const e=r;n+=t.text(e.text);break}case"html":{const e=r;n+=t.html(e.text);break}case"link":{const e=r;n+=t.link(e.href,e.title,this.parseInline(e.tokens,t));break}case"image":{const e=r;n+=t.image(e.href,e.title,e.text);break}case"strong":{const e=r;n+=t.strong(this.parseInline(e.tokens,t));break}case"em":{const e=r;n+=t.em(this.parseInline(e.tokens,t));break}case"codespan":{const e=r;n+=t.codespan(e.text);break}case"br":n+=t.br();break;case"del":{const e=r;n+=t.del(this.parseInline(e.tokens,t));break}case"text":{const e=r;n+=t.text(e.text);break}default:{const e='Token with "'+r.type+'" type was not found.';if(this.options.silent)return console.error(e),"";throw new Error(e)}}}return n}}class le{options;constructor(t){this.options=t||e.defaults}static passThroughHooks=new Set(["preprocess","postprocess","processAllTokens"]);preprocess(e){return e}postprocess(e){return e}processAllTokens(e){return e}}class oe{defaults={async:!1,breaks:!1,extensions:null,gfm:!0,hooks:null,pedantic:!1,renderer:null,silent:!1,tokenizer:null,walkTokens:null};options=this.setOptions;parse=this.#e(ne.lex,ie.parse);parseInline=this.#e(ne.lexInline,ie.parseInline);Parser=ie;Renderer=se;TextRenderer=re;Lexer=ne;Tokenizer=w;Hooks=le;constructor(...e){this.use(...e)}walkTokens(e,t){let n=[];for(const s of e)switch(n=n.concat(t.call(this,s)),s.type){case"table":{const e=s;for(const s of e.header)n=n.concat(this.walkTokens(s.tokens,t));for(const s of e.rows)for(const e of s)n=n.concat(this.walkTokens(e.tokens,t));break}case"list":{const e=s;n=n.concat(this.walkTokens(e.items,t));break}default:{const e=s;this.defaults.extensions?.childTokens?.[e.type]?this.defaults.extensions.childTokens[e.type].forEach((s=>{const r=e[s].flat(1/0);n=n.concat(this.walkTokens(r,t))})):e.tokens&&(n=n.concat(this.walkTokens(e.tokens,t)))}}return n}use(...e){const t=this.defaults.extensions||{renderers:{},childTokens:{}};return e.forEach((e=>{const n={...e};if(n.async=this.defaults.async||n.async||!1,e.extensions&&(e.extensions.forEach((e=>{if(!e.name)throw new Error("extension name required");if("renderer"in e){const n=t.renderers[e.name];t.renderers[e.name]=n?function(...t){let s=e.renderer.apply(this,t);return!1===s&&(s=n.apply(this,t)),s}:e.renderer}if("tokenizer"in e){if(!e.level||"block"!==e.level&&"inline"!==e.level)throw new Error("extension level must be 'block' or 'inline'");const n=t[e.level];n?n.unshift(e.tokenizer):t[e.level]=[e.tokenizer],e.start&&("block"===e.level?t.startBlock?t.startBlock.push(e.start):t.startBlock=[e.start]:"inline"===e.level&&(t.startInline?t.startInline.push(e.start):t.startInline=[e.start]))}"childTokens"in e&&e.childTokens&&(t.childTokens[e.name]=e.childTokens)})),n.extensions=t),e.renderer){const t=this.defaults.renderer||new se(this.defaults);for(const n in e.renderer){if(!(n in t))throw new Error(`renderer '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.renderer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n||""}}n.renderer=t}if(e.tokenizer){const t=this.defaults.tokenizer||new w(this.defaults);for(const n in e.tokenizer){if(!(n in t))throw new Error(`tokenizer '${n}' does not exist`);if(["options","rules","lexer"].includes(n))continue;const s=n,r=e.tokenizer[s],i=t[s];t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.tokenizer=t}if(e.hooks){const t=this.defaults.hooks||new le;for(const n in e.hooks){if(!(n in t))throw new Error(`hook '${n}' does not exist`);if("options"===n)continue;const s=n,r=e.hooks[s],i=t[s];le.passThroughHooks.has(n)?t[s]=e=>{if(this.defaults.async)return Promise.resolve(r.call(t,e)).then((e=>i.call(t,e)));const n=r.call(t,e);return i.call(t,n)}:t[s]=(...e)=>{let n=r.apply(t,e);return!1===n&&(n=i.apply(t,e)),n}}n.hooks=t}if(e.walkTokens){const t=this.defaults.walkTokens,s=e.walkTokens;n.walkTokens=function(e){let n=[];return n.push(s.call(this,e)),t&&(n=n.concat(t.call(this,e))),n}}this.defaults={...this.defaults,...n}})),this}setOptions(e){return this.defaults={...this.defaults,...e},this}lexer(e,t){return ne.lex(e,t??this.defaults)}parser(e,t){return ie.parse(e,t??this.defaults)}#e(e,t){return(n,s)=>{const r={...s},i={...this.defaults,...r};!0===this.defaults.async&&!1===r.async&&(i.silent||console.warn("marked(): The async option was set to true by an extension. The async: false option sent to parse will be ignored."),i.async=!0);const l=this.#t(!!i.silent,!!i.async);if(null==n)return l(new Error("marked(): input parameter is undefined or null"));if("string"!=typeof n)return l(new Error("marked(): input parameter is of type "+Object.prototype.toString.call(n)+", string expected"));if(i.hooks&&(i.hooks.options=i),i.async)return Promise.resolve(i.hooks?i.hooks.preprocess(n):n).then((t=>e(t,i))).then((e=>i.hooks?i.hooks.processAllTokens(e):e)).then((e=>i.walkTokens?Promise.all(this.walkTokens(e,i.walkTokens)).then((()=>e)):e)).then((e=>t(e,i))).then((e=>i.hooks?i.hooks.postprocess(e):e)).catch(l);try{i.hooks&&(n=i.hooks.preprocess(n));let s=e(n,i);i.hooks&&(s=i.hooks.processAllTokens(s)),i.walkTokens&&this.walkTokens(s,i.walkTokens);let r=t(s,i);return i.hooks&&(r=i.hooks.postprocess(r)),r}catch(e){return l(e)}}}#t(e,t){return n=>{if(n.message+="\nPlease report this to https://github.com/markedjs/marked.",e){const e="<p>An error occurred:</p><pre>"+c(n.message+"",!0)+"</pre>";return t?Promise.resolve(e):e}if(t)return Promise.reject(n);throw n}}}const ae=new oe;function ce(e,t){return ae.parse(e,t)}ce.options=ce.setOptions=function(e){return ae.setOptions(e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.getDefaults=t,ce.defaults=e.defaults,ce.use=function(...e){return ae.use(...e),ce.defaults=ae.defaults,n(ce.defaults),ce},ce.walkTokens=function(e,t){return ae.walkTokens(e,t)},ce.parseInline=ae.parseInline,ce.Parser=ie,ce.parser=ie.parse,ce.Renderer=se,ce.TextRenderer=re,ce.Lexer=ne,ce.lexer=ne.lex,ce.Tokenizer=w,ce.Hooks=le,ce.parse=ce;const he=ce.options,pe=ce.setOptions,ue=ce.use,ke=ce.walkTokens,ge=ce.parseInline,fe=ce,de=ie.parse,xe=ne.lex;e.Hooks=le,e.Lexer=ne,e.Marked=oe,e.Parser=ie,e.Renderer=se,e.TextRenderer=re,e.Tokenizer=w,e.getDefaults=t,e.lexer=xe,e.marked=ce,e.options=he,e.parse=fe,e.parseInline=ge,e.parser=de,e.setOptions=pe,e.use=ue,e.walkTokens=ke}));
+
+</script>
+
+<script>
+(function () {
+  'use strict';
+  window.onerror = function (msg, src, line) {
+    var b = document.getElementById('errbanner');
+    if (b) { b.style.display = 'block'; b.textContent = 'Error: ' + msg + ' @' + line; }
+  };
+
+  /* ---------- storage helpers ---------- */
+  function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- elements ---------- */
+  var out = document.getElementById('rendered');
+  var hero = document.getElementById('hero');
+  var toc = document.getElementById('tocLinks');
+  var tocLabel = document.getElementById('tocLabel');
+  var crumb = document.getElementById('crumb');
+  var prog = document.getElementById('progress');
+  var backtop = document.getElementById('backtop');
+
+  /* ---------- mode state ---------- */
+  var currentMode = lsGet('ccdv-mode', 'handbook');
+  if (currentMode !== 'exam') currentMode = 'handbook';
+  var headings = [], chapters = [], links = [], index = [];
+  var lastChapter = -1;
+
+  function srcText(mode) {
+    var el = document.getElementById(mode === 'exam' ? 'mocksource' : 'mdsource');
+    return el.textContent.replace(/^\s*\n/, '').replace(/\s*$/, '');
+  }
+
+  /* ---------- render a mode ---------- */
+  function renderMode(mode, keepScroll) {
+    currentMode = mode;
+    lsSet('ccdv-mode', mode);
+    var src = srcText(mode);
+    try { out.innerHTML = marked.parse(src); }
+    catch (e) { out.innerHTML = '<pre>' + src.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>'; return; }
+
+    /* callouts */
+    out.querySelectorAll('blockquote').forEach(function (q) {
+      var t = q.textContent.trim().toLowerCase();
+      if (t.indexOf('trap') === 0) q.classList.add('trap');
+      else if (t.indexOf('key insight') === 0) q.classList.add('insight');
+      else if (t.indexOf('memory aid') === 0 || t.indexOf('golden rule') === 0) q.classList.add('tip');
+      else if (t.indexOf('caveat') === 0) q.classList.add('note');
+    });
+
+    /* wrap tables */
+    out.querySelectorAll('table').forEach(function (t) {
+      var w = document.createElement('div');
+      w.className = 'tablewrap';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+
+    /* exam: inline answer reveals */
+    if (mode === 'exam') enhanceExam();
+
+    /* footer */
+    var old = out.querySelector('footer');
+    if (old) old.remove();
+    var foot = document.createElement('footer');
+    foot.textContent = mode === 'exam'
+      ? 'Mock exam embedded verbatim from “CCDV-F Mock Exam — Claude Certified Developer – Foundations”. Answers are in the key at the end — no peeking early.'
+      : 'Content embedded verbatim from “Claude Developer Foundations (CCDV-F) The Complete Handbook”. Edit handbook.md and the site rebuilds automatically.';
+    out.appendChild(foot);
+
+    /* headings + chapters */
+    headings = Array.prototype.slice.call(out.querySelectorAll('h2, h3'));
+    chapters = [];
+    headings.forEach(function (h) {
+      if (h.tagName === 'H2') chapters.push({ el: h, id: h.id, title: h.textContent });
+      else if (chapters.length) {
+        var c = chapters[chapters.length - 1];
+        c.kids = (c.kids || []).concat(h);
+      }
+    });
+
+    /* ids must exist even for plain md sources */
+    var used = {};
+    headings.forEach(function (h) {
+      var s = h.textContent.toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+      if (used[s]) { used[s]++; s = s + '-' + used[s]; } else { used[s] = 1; }
+      h.id = s;
+    });
+
+    buildToc(mode);
+    buildIndex();
+
+    /* hero only for the handbook */
+    hero.classList.toggle('hidden', mode === 'exam');
+    tocLabel.textContent = mode === 'exam' ? 'Exam sections' : 'Contents';
+
+    /* tabs */
+    document.querySelectorAll('#modeSwitch button').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === mode);
+    });
+
+    /* scroll */
+    lastChapter = -1;
+    var saved = 0;
+    try { saved = parseInt(sessionStorage.getItem('ccdv-scroll-' + mode) || '0', 10) || 0; } catch (e) {}
+    window.scrollTo(0, keepScroll === false ? 0 : Math.max(saved, 0));
+    spy();
+  }
+
+  /* ---------- TOC (flat, scroll-reactive) ---------- */
+  function buildToc(mode) {
+    toc.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    links = [];
+    headings.forEach(function (h) {
+      var a = document.createElement('a');
+      a.href = '#' + h.id;
+      a.textContent = h.textContent;
+      a.title = h.textContent;
+      if (h.tagName === 'H3') a.className = 'sub';
+      links.push(a);
+      frag.appendChild(a);
+    });
+    toc.appendChild(frag);
+  }
+
+  /* ---------- search index ---------- */
+  function buildIndex() {
+    index = [];
+    headings.forEach(function (h, i) {
+      var next = headings[i + 1];
+      var text = '', node = h.nextElementSibling;
+      while (node && (!next || node !== next)) {
+        text += ' ' + (node.textContent || '');
+        node = node.nextElementSibling;
+      }
+      var ch = chapters[chapterOf(h)];
+      index.push({ id: h.id, title: h.textContent, chapter: ch ? ch.title : '', text: text.replace(/\s+/g, ' ').trim().slice(0, 3000) });
+    });
+  }
+  function chapterOf(h) {
+    for (var i = 0; i < chapters.length; i++) {
+      if (chapters[i].id === h.id) return i;
+      var kids = chapters[i].kids || [];
+      for (var j = 0; j < kids.length; j++)
+        if (kids[j].id === h.id) return i;
+    }
+    return 0;
+  }
+
+  /* ---------- scrollspy + breadcrumb + progress ---------- */
+  function spy() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    backtop.classList.toggle('show', h.scrollTop > 700);
+    if (!headings.length) return;
+
+    var pos = h.scrollTop + 140, current = headings[0];
+    for (var i = 0; i < headings.length; i++)
+      if (headings[i].offsetTop <= pos) current = headings[i];
+
+    links.forEach(function (a) { a.classList.remove('active'); });
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    if (current && byId[current.id]) byId[current.id].classList.add('active');
+
+    var ci = chapterOf(current);
+    if (ci !== lastChapter) {
+      lastChapter = ci;
+      crumb.innerHTML = '<b>' + chapters[ci].title.replace(/^Chapter\s*/i, 'Ch ') + '</b>';
+    } else if (current.tagName === 'H3') {
+      crumb.innerHTML = '<b>' + chapters[ci].title.replace(/^Chapter\s*/i, 'Ch ') + '</b> · ' + current.textContent;
+    }
+  }
+  var saveScrollT = null;
+  window.addEventListener('scroll', function () {
+    spy();
+    if (saveScrollT) return;
+    saveScrollT = setTimeout(function () {
+      try { sessionStorage.setItem('ccdv-scroll-' + currentMode, String(window.scrollY)); } catch (e) {}
+      saveScrollT = null;
+    }, 300);
+  }, { passive: true });
+
+  backtop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+
+  /* ---------- jump + flash ---------- */
+  function jumpTo(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth;
+    el.classList.add('flash');
+    try { sessionStorage.setItem('ccdv-scroll-' + currentMode, String(el.offsetTop - 90)); } catch (e) {}
+  }
+
+  /* ---------- exam: inline answers ---------- */
+  function enhanceExam() {
+    /* extract the answer key table: any row whose first cell is a number */
+    var key = {};
+    out.querySelectorAll('.tablewrap table').forEach(function (t) {
+      var rows = t.querySelectorAll('tr');
+      for (var i = 0; i < rows.length; i++) {
+        var c = rows[i].children;
+        if (c.length < 4) continue;
+        var txt = c[0].textContent.trim();
+        if (!/^\d+$/.test(txt)) continue;
+        var n = parseInt(txt, 10);
+        key[n] = { ans: c[1].textContent.trim(), dom: c[2].textContent.trim(), why: c[3].textContent.trim() };
+      }
+    });
+    if (!Object.keys(key).length) return;
+
+    function makeReveal(n) {
+      var btn = document.createElement('button');
+      btn.className = 'reveal-btn';
+      btn.textContent = 'Show answer';
+      var panel = document.createElement('div');
+      panel.className = 'answer-panel';
+      panel.style.display = 'none';
+      panel.innerHTML = '<div class="a-head"><span class="check">✔ Answer: ' + esc(key[n].ans) +
+        '</span><span class="a-dom">' + esc(key[n].dom) + '</span></div><p>' + esc(key[n].why) + '</p>';
+      btn.addEventListener('click', function () {
+        var show = panel.style.display === 'none';
+        panel.style.display = show ? '' : 'none';
+        btn.classList.toggle('on', show);
+        btn.textContent = show ? 'Hide answer' : 'Show answer';
+      });
+      btn._panel = panel; btn._btn = btn;
+      return btn;
+    }
+
+    /* attach after each question's options */
+    var qs = [];
+    out.querySelectorAll('p').forEach(function (p) {
+      var m = p.textContent.match(/^Q(\d+)\./);
+      if (!m || !key[parseInt(m[1], 10)]) return;
+      var n = parseInt(m[1], 10);
+      var anchor = p.nextElementSibling && p.nextElementSibling.tagName === 'UL' ? p.nextElementSibling : p;
+      var btn = makeReveal(n);
+      anchor.parentNode.insertBefore(btn, anchor.nextSibling);
+      anchor.parentNode.insertBefore(btn._panel, btn.nextSibling);
+      qs.push(n);
+    });
+
+    /* reveal-all / hide-all controls under each Part heading */
+    out.querySelectorAll('h2').forEach(function (h) {
+      if (!/^Part\s/.test(h.textContent.trim())) return;
+      var bar = document.createElement('div');
+      bar.className = 'reveal-all';
+      function setAll(show) {
+        var btns = bar.parentNode.parentNode.querySelectorAll('.reveal-btn');
+        /* only this part: buttons between this h2 and the next h2 */
+        var node = h.nextElementSibling, count = 0;
+        while (node && node.tagName !== 'H2') {
+          if (node.classList && node.classList.contains('reveal-btn')) {
+            var showNow = node._panel.style.display === 'none' ? show : null;
+            if (showNow !== null) {
+              node._panel.style.display = show ? '' : 'none';
+              node.classList.toggle('on', show);
+              node.textContent = show ? 'Hide answer' : 'Show answer';
+              count++;
+            }
+          }
+          node = node.nextElementSibling;
+        }
+        return count;
+      }
+      var b1 = document.createElement('button'); b1.textContent = 'Reveal all answers in this part';
+      b1.addEventListener('click', function () { setAll(true); });
+      var b2 = document.createElement('button'); b2.textContent = 'Hide all';
+      b2.addEventListener('click', function () { setAll(false); });
+      bar.appendChild(b1); bar.appendChild(b2);
+      h.parentNode.insertBefore(bar, h.nextSibling);
+    });
+  }
+
+  /* ---------- mode switch UI ---------- */
+  document.querySelectorAll('#modeSwitch button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var m = b.getAttribute('data-mode');
+      if (m !== currentMode) renderMode(m, false);
+    });
+  });
+
+  /* ---------- command palette ---------- */
+  var palette = document.getElementById('palette');
+  var palInput = document.getElementById('paletteInput');
+  var palResults = document.getElementById('palResults');
+  var palItems = [], palSel = 0;
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function renderPal(q) {
+    palItems = []; palSel = 0;
+    if (!q) {
+      palResults.innerHTML = '<div class="pal-empty">Type to search all ' + index.length + ' sections</div>';
+      return;
+    }
+    var ql = q.toLowerCase();
+    var scored = [];
+    index.forEach(function (it) {
+      var ti = it.title.toLowerCase().indexOf(ql);
+      var xi = it.text.toLowerCase().indexOf(ql);
+      if (ti === -1 && xi === -1) return;
+      var score = (ti === 0 ? 100 : ti !== -1 ? 60 : 0) + (xi !== -1 ? 20 : 0) - it.title.length / 50;
+      var snippet = '';
+      if (xi !== -1) {
+        var start = Math.max(0, xi - 55);
+        snippet = (start > 0 ? '…' : '') + it.text.slice(start, xi + 70 + Math.max(0, 55 - xi + start)) + '…';
+        snippet = esc(snippet).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), '<mark>$&</mark>');
+      }
+      scored.push({ it: it, score: score, snippet: snippet });
+    });
+    scored.sort(function (a, b) { return b.score - a.score; });
+    scored = scored.slice(0, 9);
+    if (!scored.length) {
+      palResults.innerHTML = '<div class="pal-empty">No matches for “' + esc(q) + '”</div>';
+      return;
+    }
+    scored.forEach(function (s, i) {
+      palItems.push({ id: s.it.id });
+      var div = document.createElement('div');
+      div.className = 'pal-item' + (i === 0 ? ' sel' : '');
+      div.innerHTML = '<div class="t">' + esc(s.it.title) +
+        '<span class="where">' + esc(s.it.chapter.replace(/^Chapter\s*/i, 'Ch ')) + '</span></div>' +
+        (s.snippet ? '<div class="s">' + s.snippet + '</div>' : '');
+      div.addEventListener('click', function () { pickPal(s.it.id); });
+      palResults.appendChild(div);
+    });
+  }
+  function selPal(d) {
+    if (!palItems.length) return;
+    palSel = (palSel + d + palItems.length) % palItems.length;
+    var els = palResults.querySelectorAll('.pal-item');
+    els.forEach(function (e, i) { e.classList.toggle('sel', i === palSel); });
+    els[palSel].scrollIntoView({ block: 'nearest' });
+  }
+  function pickPal(id) { closePal(); jumpTo(id); }
+  function openPal() {
+    document.getElementById('paletteInput').placeholder =
+      'Search the ' + (currentMode === 'exam' ? 'mock exam' : 'handbook') + '…';
+    palette.classList.add('show'); palInput.value = ''; renderPal('');
+    setTimeout(function () { palInput.focus(); }, 30);
+  }
+  function closePal() { palette.classList.remove('show'); palInput.blur(); }
+
+  palInput.addEventListener('input', function (e) { renderPal(e.target.value.trim()); });
+  palInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); selPal(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); selPal(-1); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (palItems[palSel]) pickPal(palItems[palSel].id); }
+    else if (e.key === 'Escape') { closePal(); }
+  });
+  palette.addEventListener('mousedown', function (e) { if (e.target === palette) closePal(); });
+  document.getElementById('searchBtn').addEventListener('click', openPal);
+
+  /* ---------- keyboard shortcuts ---------- */
+  document.addEventListener('keydown', function (e) {
+    var typing = /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName || '');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(); return; }
+    if (typing) return;
+    if (e.key === '/') { e.preventDefault(); openPal(); }
+    else if (e.key === 'j') { window.scrollBy({ top: 620, behavior: 'smooth' }); }
+    else if (e.key === 'k') { window.scrollBy({ top: -620, behavior: 'smooth' }); }
+  });
+
+  /* ---------- mobile drawer ---------- */
+  var tocEl = document.getElementById('toc');
+  var overlay = document.getElementById('overlay');
+  function closeToc() { tocEl.classList.remove('open'); overlay.classList.remove('show'); }
+  document.getElementById('menuToggle').addEventListener('click', function () {
+    tocEl.classList.toggle('open'); overlay.classList.toggle('show');
+  });
+  overlay.addEventListener('click', closeToc);
+  tocEl.addEventListener('click', function (e) { if (e.target.tagName === 'A') closeToc(); });
+
+  /* ---------- theme + font size ---------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeToggle');
+  if (lsGet('ccdv-theme', 'dark') === 'light') root.setAttribute('data-theme', 'light');
+  themeBtn.addEventListener('click', function () {
+    var light = root.getAttribute('data-theme') !== 'light';
+    if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+    lsSet('ccdv-theme', light ? 'light' : 'dark');
+  });
+
+  var fontSizes = [15, 16.5, 18, 19.5];
+  var fontIdx = Math.max(0, fontSizes.indexOf(lsGet('ccdv-font', 16.5)));
+  function applyFont() {
+    root.style.fontSize = fontSizes[fontIdx] + 'px';
+    lsSet('ccdv-font', fontSizes[fontIdx]);
+  }
+  applyFont();
+  document.getElementById('fontUp').addEventListener('click', function () { if (fontIdx < fontSizes.length - 1) { fontIdx++; applyFont(); spy(); } });
+  document.getElementById('fontDown').addEventListener('click', function () { if (fontIdx > 0) { fontIdx--; applyFont(); spy(); } });
+
+  /* ---------- hero stats (handbook) ---------- */
+  (function () {
+    var hb = srcText('handbook');
+    var words = hb.split(/\s+/).length;
+    var h2s = hb.match(/^##\s/gm) || [];
+    var h3s = hb.match(/^###\s/gm) || [];
+    document.getElementById('heroStats').innerHTML =
+      '<div class="stat"><b>' + h2s.length + '</b><span>chapters</span></div>' +
+      '<div class="stat"><b>' + (h2s.length + h3s.length) + '</b><span>sections</span></div>' +
+      '<div class="stat"><b>' + Math.max(1, Math.round(words / 210)) + ' min</b><span>full read</span></div>' +
+      '<div class="stat"><b>53</b><span>exam questions</span></div>';
+  })();
+
+  /* ---------- initial render ---------- */
+  renderMode(currentMode, true);
+
+  /* ---------- live reload (dev server) ---------- */
+  if (location.protocol.indexOf('http') === 0) {
+    var known = null;
+    setInterval(function () {
+      fetch('/_live', { cache: 'no-store' })
+        .then(function (r) { return r.text(); })
+        .then(function (t) { if (known === null) known = t; else if (t !== known) location.reload(); })
+        .catch(function () {});
+    }, 1200);
+  }
+})();
+</script>
+</body>
+</html>
