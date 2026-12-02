@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Dev server for the CCDV-F handbook site.
+"""Dev server (cross-platform, stdlib only).
 
-- Serves the site/ folder on http://127.0.0.1:8760/
-- Watches handbook.md, template.html and marked.min.js
-- On any change: rebuilds index.html automatically; the open page
-  reloads itself (live reload via the /_live endpoint).
+- Builds index.html, serves the project at http://127.0.0.1:8760/
+- Watches the files in src/; on any change it rebuilds automatically and
+  the open page reloads itself (live reload via the /_live endpoint).
 """
 import http.server
 import pathlib
@@ -14,7 +13,8 @@ import webbrowser
 
 import build
 
-SITE = pathlib.Path(__file__).parent
+ROOT = pathlib.Path(__file__).parent
+SRC = ROOT / "src"
 PORT = 8760
 WATCHED = ["handbook.md", "mock-exam.md", "template.html", "marked.min.js"]
 
@@ -22,7 +22,7 @@ state = {"stamp": time.time()}
 
 
 def newest_mtime() -> float:
-    return max((SITE / f).stat().st_mtime for f in WATCHED)
+    return max((SRC / f).stat().st_mtime for f in WATCHED)
 
 
 def watcher() -> None:
@@ -41,6 +41,9 @@ def watcher() -> None:
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
     def do_GET(self) -> None:
         if self.path == "/_live":
             body = str(state["stamp"]).encode()
@@ -63,7 +66,7 @@ def main() -> None:
     threading.Thread(target=watcher, daemon=True).start()
     server = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     url = f"http://127.0.0.1:{PORT}/"
-    print(f"[serve] {url}  (watching {', '.join(WATCHED)})", flush=True)
+    print(f"[serve] {url}  (watching src/{', '.join(WATCHED)})", flush=True)
     threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:
         server.serve_forever()
